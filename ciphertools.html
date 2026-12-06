@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>加密算法工具集合</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f7fa;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        .container {
+            display: grid;
+            /*grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));*/
+            grid-template-columns: repeat(2, 1fr); 
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .algorithm-card {
+            /*flex: 1 1 calc(50% - 20px);  */
+            /* min-width: 300px; */
+            /* margin: 10px; */
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            transition: transform 0.3s ease;
+        }
+        .algorithm-card:hover {
+            transform: translateY(-5px);
+        }
+        .algorithm-title {
+            font-size: 1.4rem;
+            color: #3498db;
+            margin-top: 0;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .result {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            border-left: 4px solid #3498db;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: 4px 4px 0 0;
+            margin-right: 5px;
+        }
+        .tab.active {
+            border-color: #ddd;
+            background-color: white;
+            font-weight: bold;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .info {
+            background-color: #e8f4fd;
+            border-left: 4px solid #3498db;
+            padding: 10px 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .output-content {
+            overflow: auto;          /* 内容溢出时显示滚动条（纵向+横向，按需触发） */
+            word-break: break-all;   /* 强制所有字符处换行（避免长字符串“抱团”溢出） */
+            white-space: pre-wrap;   /* 保留文本原有换行/空格，同时允许自动换行 */
+            max-height: 300px;       /* 容器最大高度（超过则显示纵向滚动条，可自定义） */
+            border: 1px solid #eee;  /* 可选：增加边框区分容器 */
+            padding: 8px;            /* 可选：内边距提升可读性 */
+            background-color: #fafafa; /* 可选：背景色区分区域 */
+        }
+
+        .upload-container {
+            width: 400px;        /* 容器宽度，可按需调整 */
+            height: 200px;       /* 容器高度，可按需调整 */
+            border: 2px dashed #ccc; /* 虚线边框，颜色、粗细可自定义 */
+            border-radius: 8px;      /* 圆角 */
+            display: flex;
+            flex-direction: column;  /* 垂直排列子元素 */
+            justify-content: center; /* 子元素垂直居中 */
+            align-items: center;     /* 子元素水平居中 */
+            text-align: center;      /* 文字居中 */
+            margin: 50px auto;       /* 页面水平居中 */
+            transition: border-color 0.3s ease; /* 边框颜色过渡动画 */
+            cursor: pointer;         /* 鼠标悬浮为手型 */
+        }
+            
+        /* 拖拽时的激活状态（边框变色） */
+        .upload-container.active {
+            border-color: #2196F3; /* 激活时边框颜色，可自定义 */
+        }
+            
+        /* “选择文件”按钮样式 */
+        .upload-button {
+            padding: 8px 16px;
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: all 0.3s ease; /* 按钮 hover 过渡 */
+    }
+
+        /* 按钮 hover 效果 */
+        .upload-button:hover {
+            background-color: #e0e0e0;
+    }
+
+        /* 响应式设计 - 小屏幕时变为单列 */
+        @media (max-width: 768px) {
+            .algorithm-card {
+                flex: 1 1 100%; /* 单列布局 */
+        }
+    }
+    </style>
+</head>
+<body>
+    <h1>加密算法工具集合</h1>
+    
+    <div class="tabs">
+        <div class="tab active" data-tab="keygen">密钥对生成</div>
+        <div class="tab" data-tab="encrypt">加密/解密</div>
+        <div class="tab" data-tab="sign">签名/验签</div>
+        <div class="tab" data-tab="hash">摘要算法</div>
+        <div class="tab" data-tab="base">编码转换</div>
+        <div class="tab" data-tab="file">文件转换</div>
+        <div class="tab" data-tab="tool">数据生成</div>
+        <div class="tab" data-tab="format">数据格式化</div>
+    </div>
+    
+    <!-- 密钥对生成 -->
+    <div id="keygen" class="tab-content active">
+        <div class="info">
+            <p>生成各种加密算法所需的密钥对。请妥善保管私钥，不要泄露。</p>
+        </div>
+        
+        <div class="container">
+            <!-- RSA密钥对生成 -->
+            <div class="algorithm-card">
+                <h3 class="algorithm-title">RSA密钥对生成</h3>
+                <div class="input-group">
+                    <label>密钥长度:</label>
+                    <select id="rsa-key-length">
+                        <option value="512">512位</option>
+                        <option value="1024" selected>1024位</option>
+                        <option value="2048">2048位</option>
+                    </select>
+                </div>
+                <button onclick="generateRSAKeys()">生成RSA密钥对</button>
+                <div class="result" id="rsa-key-result"></div>
+            </div>
+            
+            <!-- SM2密钥对生成 -->
+            <div class="algorithm-card">
+                <h3 class="algorithm-title">SM2密钥对生成</h3>
+                <button onclick="generateSM2Keys()">生成SM2密钥对</button>
+                <div class="result" id="sm2-key-result"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 加密/解密 -->
+    <div id="encrypt" class="tab-content">
+        <div class="info">
+            <p>使用各种加密算法对数据进行加密和解密操作。</p>
+        </div>
+        
+        <div class="container">
+            <!-- AES加密/解密 -->
+            <div class="algorithm-card">
+                <h3 class="algorithm-title">AES加密/解密</h3>
+                <div class="input-group">
+                    <label>明文:</label>
+                    <textarea id="aes-plaintext" placeholder="请输入要加密的文本">这是一段测试文本</textarea>
+                </div>
+                <div class="input-group">
+                    <label>密钥 (16/24/32字节):</label>
+                    <input type="text" id="aes-key" value="0123456789ABCDEF">
+                </div>
+                <div class="input-group">
+                    <label>加密模式:</label>
+                    <select id="aes-mode">
+                        <option value="CBC">CBC</option>
+                        <option value="ECB">ECB</option>
+                        <option value="CFB">CFB</option>
+                        <option value="OFB">OFB</option>
+                        <option value="CTR">CTR</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>初始化向量 (IV):</label>
+                    <input type="text" id="aes-iv" value="1234567890ABCDEF">
+                </div>
+                <button onclick="aesEncryptWrapper()">AES加密</button>
+                <button onclick="aesDecryptWrapper()">AES解密</button>
+                <div class="result" id="aes-result"></div>
+            </div>
+            
+            <!-- SM4加密/解密 -->
+            <div class="algorithm-card">
+                <h3 class="algorithm-title">SM4加密/解密</h3>
+                <div class="input-group">
+                    <label>明文:</label>
+                    <textarea id="sm4-plaintext" placeholder="请输入要加密的文本">这是一段SM4测试文本</textarea>
+                </div>
+                <div class="input-group">
+                    <label>密钥 (16字节):</label>
+                    <input type="text" id="sm4-key" value="0785acbc9dc8996d629d93dcfa0d4b44">
+                </div>
+                <div class="input-group">
+                    <label>模式:</label>
+                    <select id="sm4-mode">
+                        <option value="cbc">CBC</option>
+                        <option value="ecb">ECB</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>初始化向量 (IV):</label>
+                    <input type="text" id="sm4-iv" value="9fd694ff9758a25c2064d5c09ec9ae1c">
+                </div>
+                <button onclick="sm4Encrypt()">SM4加密</button>
+                <button onclick="sm4Decrypt()">SM4解密</button>
+                <div class="result" id="sm4-result"></div>
+            </div>
+            
+            <!-- RSA加密/解密 -->
+            <div class="algorithm-card">
+                <h3 class="algorithm-title">RSA加密/解密</h3>
+                <div class="input-group">
+                    <label>明文:</label>
+                    <textarea id="rsa-crypt-data" placeholder="请输入要加密的文本">这是一段RSA测试文本</textarea>
+                </div>
+                <div class="input-group">
+                    <label>公钥:</label>
+                    <textarea id="rsa-public-key" placeholder="请输入RSA公钥"></textarea>
+                </div>
+                <div class="input-group">
+                    <label>私钥:</label>
+                    <textarea id="rsa-private-key" placeholder="请输入RSA私钥"></textarea>
+                </div>
+                <button onclick="rsaEncrypt()">RSA加密</button>
+                <button onclick="rsaDecrypt()">RSA解密</button>
+                <div class="result" id="rsa-result"></div>
+            </div>
+            
+            <!-- SM2加密/解密 -->
+            <div class="algorithm-card">
+                <h3 class="algorithm-title">SM2加密/解密</h3>
+                <div class="input-group">
+                    <label>明文:</label>
+                    <textarea id="sm2-plaintext" placeholder="请输入要加密的文本">这是一段SM2测试文本</textarea>
+                </div>
+                <div class="input-group">
+                    <label>公钥:</label>
+                    <textarea id="sm2-public-key" placeholder="请输入SM2公钥"></textarea>
+                </div>
+                <div class="input-group">
+                    <label>私钥:</label>
+                    <textarea id="sm2-private-key" placeholder="请输入SM2私钥"></textarea>
+                </div>
+                <button onclick="sm2Encrypt()">SM2加密</button>
+                <button onclick="sm2Decrypt()">SM2解密</button>
+                <div class="result" id="sm2-result"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 签名/验签 -->
+    <div id="sign" class="tab-content">
+        <div class="info">
+            <p>使用各种算法对数据进行签名和验证签名操作。</p>
+        </div>
+        
+        <div class="container">
+            <!-- RSA签名/验签 -->
+            <div class="algorithm-card">
+                <h3 class="algorithm-title">RSA签名/验签</h3>
+                <div class="input-group">
+                    <label>原始数据:</label>
+                    <textarea id="rsa-sign-data" placeholder="请输入要签名的数据">这是一段需要签名的数据</textarea>
+                </div>
+                <div class="input-group">
+                    <label>签名值:</label>
+                    <textarea id="rsa-value-data" placeholder="请输入要签名的数据">这是一段需要验签的签名值</textarea>
+                </div>
+                <div class="input-group">
+                    <label>私钥:</label>
+                    <textarea id="rsa-sign-private-key" placeholder="请输入RSA私钥"></textarea>
+                </div>
+                <div class="input-group">
+                    <label>公钥:</label>
+                    <textarea id="rsa-sign-public-key" placeholder="请输入RSA公钥"></textarea>
+                </div>
+                <button onclick="rsaSign()">RSA签名</button>
+                <button onclick="rsaVerify()">RSA验签</button>
+                <div class="result" id="rsa-sign-result"></div>
+            </div>
+            
+            <!-- SM2签名/验签 -->
+            <div class="algorithm-card">
+                <h3 class="algorithm-title">SM2签名/验签</h3>
+                <div class="input-group">
+                    <label>原始数据:</label>
+                    <textarea id="sm2-sign-data" placeholder="请输入要签名的数据">这是一段需要SM2签名的数据</textarea>
+                </div>
+                <div class="input-group">
+                    <label>签名值:</label>
+                    <textarea id="sm2-value-data" placeholder="请输入要签名的数据">这是一段需要SM2验签的签名值</textarea>
+                </div>
+                <div class="input-group">
+                    <label>私钥:</label>
+                    <textarea id="sm2-sign-private-key" placeholder="请输入SM2私钥"></textarea>
+                </div>
+                <div class="input-group">
+                    <label>公钥:</label>
+                    <textarea id="sm2-sign-public-key" placeholder="请输入SM2公钥"></textarea>
+                </div>
+                <button onclick="sm2Sign()">SM2签名</button>
+                <button onclick="sm2Verify()">SM2验签</button>
+                <div class="result" id="sm2-sign-result"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 摘要算法 -->
+    <div id="hash" class="tab-content">
+        <div class="info">
+            <p>使用各种算法进行哈希操作。</p>
+        </div>
+        
+        <div class="container">
+            <!-- MD5哈希 -->
+            <div class="algorithm-card">
+                <h3 class="algorithm-title">MD5</h3>
+                <div class="input-group">
+                    <label>原始数据:</label>
+                    <textarea id="md5-data" placeholder="请输入要编码的数据">这是一段需要哈希的数据</textarea>
+                </div>
+
+                <button onclick="calculateMD5()">计算MD5</button>
+                <!--<button onclick="verifyMD5()">验证MD5</button>-->
+                <div class="input-group">
+                    <label>文件上传:</label>
+                    <div class="file-upload">
+                        
+                        <input type="file" id="md5-file" onchange="handleFileSelect(this, 'md5')">
+                    </div>
+                    <div class="file-info" id="md5-file-info">未选择文件</div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn-primary" onclick="calculateMD5File()" id="md5-calc-btn" disabled>计算文件MD5</button>
+                    </div>
+
+                <div class="result" id="md5-result"></div>
+                <div class="error-message" id="md5-error"></div>
+            </div>
+            
+            <!-- SM3摘要 -->
+            <div class="algorithm-card">
+                <h3 class="algorithm-title">SM3</h3>
+                <div class="input-group">
+                    <label>原始数据:</label>
+                    <textarea id="sm3-data" placeholder="请输入要编码的数据">这是一段需要哈希的数据</textarea>
+                </div>
+
+                <button onclick="calculateSM3()">计算SM3</button>
+                <!--<button onclick="verifySM3()">验证SM3</button>-->
+                <div class="result" id="sm3-result"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 编码转换 -->
+    <div id="base" class="tab-content">
+        <div class="info">
+            <p>使用各种编码进行转换操作。</p>
+        </div>
+        
+        <div class="container">
+            <!-- base64编码 -->
+            <div class="algorithm-card">
+                <h3 class="algorithm-title">base64编码</h3>
+                <div class="input-group">
+                    <label>原始数据:</label>
+                    <textarea id="base64-data" placeholder="请输入要编码的数据">这是一段需要编码的数据</textarea>
+                </div>
+
+                <button onclick="doBase64Encode()">base64编码</button>
+                <button onclick="doBase64Decode()">base64解码</button>
+                <div class="result" id="base64-result"></div>
+            </div>
+            
+            <!-- hex编码 -->
+            <div class="algorithm-card">
+                <h3 class="algorithm-title">hex编码</h3>
+                <div class="input-group">
+                    <label>原始数据:</label>
+                    <textarea id="base16-data" placeholder="请输入要编码的数据">这是一段需要编码的数据</textarea>
+                </div>
+
+                <button onclick="doBase16Encode()">hex编码</button>
+                <button onclick="doBase16Decode()">hex解码</button>
+                <div class="result" id="base16-result"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 文件转换 -->
+    <div id="file" class="tab-content">
+      <!-- 说明区域：.info -->
+        <div class="info">
+            <p>文件转换工具：支持「文件转 Base64」和「Base64 转文件」操作，妥善保管生成的编码/文件哦～</p>
+        </div>
+    
+        <!-- 第一个工具：文件转 Base64 -->
+        <div class="container">
+            <div class="algorithm-card">
+                <h3 class="algorithm-title">文件转 Base64</h3>
+                <p>请选择一个文件，其 Base64 编码将显示在下方的区域中。</p>
+                <label for="file-input" class="upload-button">选择文件</label>
+                <input type="file" id="fileInput"/>
+                <!--<input type="file" id="fileInput" multiple style="display: none;"/>-->
+                <div class="output-container">
+                    <p><strong>文件 Base64 编码:</strong></p>
+                    <div id="base64Output" class="output-content"></div>
+                </div>
+            </div>
+        
+    
+        <!-- 第二个工具：Base64 转文件 -->
+            <div class="algorithm-card">
+                <h3 class="algorithm-title">Base64 转文件</h3>
+                <p>粘贴 Base64 编码，系统将尝试自动识别文件类型并填充文件名（也可手动修改）。</p>
+                <label for="base64Input">粘贴 Base64 编码:</label>
+                <textarea id="base64Input" placeholder="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg=="></textarea>
+    
+                <label for="fileNameInput">文件名 (包含扩展名):</label>
+                <input type="text" id="fileNameInput" value="downloaded_file" />
+    
+                <button id="downloadButton">转换并下载文件</button>
+                <p id="downloadError" class="error-message"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 数据生成 -->
+    <div id="tool" class="tab-content">
+        <div class="info">
+            <p>生成各种加密算法所需的key、nonece、iv，请妥善保管私钥，不要泄露。</p>
+        </div>
+        <div class="container">
+            <!-- 生成时间戳 -->
+            <div class="algorithm-card">
+                <h3 class="algorithm-title">生成时间戳</h3>
+                <div class="input-group">
+                    <!--<label>时间单位:</label>
+                    <label>
+                        <input type="radio" name="timestampUnit" value="milliseconds" checked> 毫秒
+                    </label>
+                    <label>
+                        <input type="radio" name="timestampUnit" value="seconds"> 秒
+                    </label>-->
+                <button onclick="generateTimestamp()">生成时间戳</button>
+                <div class="result" id="timestamp-milliseconds"></div>
+                <div class="result" id="timestamp-seconds"></div>
+            </div>
+
+            <div class="input-group">
+                <button onclick="timeConvert()">时间戳转换</button>
+                <input type="text" id="timestamp-input" placeholder="请输入时间戳（10位=秒，13位=毫秒）">
+                <p id="detected-unit" style="color: #666;"></p>
+                <div class="result" id="converted-time"></div>
+            </div>
+
+            </div>
+                   
+            <!-- 生成随机数 -->
+            <div class="algorithm-card">
+                <h3 class="algorithm-title">生成随机数</h3>
+                <div class="input-group">
+                    <label class="key-gen-label">密钥长度</label>
+                        <input type="number" id="kg-length" class="key-gen-input" value="12" min="1" max="128" 
+                        oninput="document.getElementById('kg-char-count').textContent = '字符数: ' + this.value">
+                    <div class="key-gen-hint" id="kg-char-count">字符数: 12</div>
+                </div>
+                <div class="input-group">
+                    <label class="key-gen-label">密钥类型</label>
+                    <select id="kg-type" class="key-gen-select">
+                        <option value="alphanumeric">字母数字 </option>
+                        <option value="hex">十六进制</option>
+                        <option value="base64">Base64 </option>
+                        <option value="uuid">UUID</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <!--<button class="key-gen-btn-copy" onclick="kgCopy()">复制</button> -->
+                    <!--<button onclick="generateNonceStr()">生成随机数</button> -->
+                    <button onclick="kgGenerate()">生成随机数</button>
+                </div>
+                
+                <div class="result" id="kg-output"></div>
+            </div>
+        </div>        
+    </div>
+                
+    <!-- 数据格式化 -->
+    <div id="format" class="tab-content">
+        <div class="info">
+            <p>对文本进行格式</p>
+        </div>
+        <div class="container">
+            <div class="algorithm-card">
+                <h3 class="algorithm-title">数据格式化</h3>
+                <label >格式类型</label>
+                    <select id="fmt-type" class="fmt-select">
+                        <option value="base64">Base64</option>
+                        <option value="json">JSON</option>
+                        <option value="yaml">YAML</option>
+                        <option value="xml">XML</option>
+                    </select>
+                
+                <div class="input-group">
+                    <textarea id="fmt-input" class="fmt-textarea" placeholder="请输入内容..."></textarea>
+                </div>
+                
+                <div class="input-group">
+                    <button class="fmt-btn fmt-btn-main" onclick="fmtProcess()">格式化</button>
+                    <button class="fmt-btn fmt-btn-clr" onclick="fmtClear()">清空</button>
+                    <button class="fmt-btn fmt-btn-cpy" onclick="fmtCopy()">复制结果</button>
+                </div>
+                <div id="fmt-error"></div>
+                <div class="result">
+                    <textarea id="fmt-output" class="fmt-textarea" placeholder="处理结果..." readonly></textarea>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    
+
+    <!-- 引入加密算法库 -->
+    <script src="aes.js"></script>
+    <script src="rsa.js"></script>
+    <script src="md5.js"></script>
+    <script src="sm2.js"></script>
+    <script src="sm3.js"></script>
+    <script src="sm4.js"></script>
+
+    <script src="gmsm-all.js"></script>
+
+    <script>
+        // 标签切换功能
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // 移除所有活动标签和内容
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // 激活当前标签和内容
+                this.classList.add('active');
+                document.getElementById(this.dataset.tab).classList.add('active');
+            });
+        });
+        
+        // RSA密钥对生成
+        function generateRSAKeys() {
+            try {
+                const keyLength = parseInt(document.getElementById('rsa-key-length').value);
+                const rsa = new RSA();
+                const keys = rsa.generateKeys(keyLength);
+                
+                const publicKey = rsa.exportPublicKey(keys.publicKey);
+                const privateKey = rsa.exportPrivateKey(keys.privateKey);
+                
+                document.getElementById('rsa-key-result').innerHTML = 
+                    `公钥:\n${publicKey}\n\n私钥:\n${privateKey}`;
+            } catch (error) {
+                document.getElementById('rsa-key-result').innerHTML = `错误: ${error.message}`;
+            }
+        }
+        
+        // SM2密钥对生成
+        function generateSM2Keys() {
+            try {
+                const keyPair = sm2.generateKeyPairHex();
+                document.getElementById('sm2-key-result').innerHTML = 
+                    `公钥:\n${keyPair.publicKey}\n\n私钥:\n${keyPair.privateKey}`;
+            } catch (error) {
+                document.getElementById('sm2-key-result').innerHTML = `错误: ${error.message}`;
+            }
+        }
+        
+        // AES加密  ----待优化
+        function aesEncrypt() {
+            try {
+                const plaintext = document.getElementById('aes-plaintext').value;
+                const key = document.getElementById('aes-key').value;
+                const mode = document.getElementById('aes-mode').value;
+                const iv = document.getElementById('aes-iv').value;
+                
+                const aes = new AES();
+                const ciphertext = aes.encrypt(plaintext, key, mode, 'PKCS7', iv);
+                
+                document.getElementById('aes-result').innerHTML = `加密结果:\n${ciphertext}`;
+            } catch (error) {
+                document.getElementById('aes-result').innerHTML = `错误: ${error.message}`;
+            }
+        }
+        
+        // AES解密  ----待优化
+        function aesDecrypt() {
+            try {
+                const ciphertext = document.getElementById('aes-result').innerText.replace('加密结果:\n', '');
+                const key = document.getElementById('aes-key').value;
+                const mode = document.getElementById('aes-mode').value;
+                const iv = document.getElementById('aes-iv').value;
+                
+                const aes = new AES();
+                const plaintext = aes.decrypt(ciphertext, key, mode, 'PKCS7', iv);
+                
+                document.getElementById('aes-result').innerHTML = `解密结果:\n${plaintext}`;
+            } catch (error) {
+                document.getElementById('aes-result').innerHTML = `错误: ${error.message}`;
+            }
+        }
+        
+        // SM4加密
+        function sm4Encrypt() {
+            try {
+                const plaintext = document.getElementById('sm4-plaintext').value;
+                const key = document.getElementById('sm4-key').value;
+                const mode = document.getElementById('sm4-mode').value;
+                const iv = document.getElementById('sm4-iv').value;
+                
+                const ciphertext = sm4.encrypt(plaintext, key, {
+                    mode: mode,
+                    iv: iv
+                });
+                
+                document.getElementById('sm4-result').innerHTML = `加密结果:\n${ciphertext}`;
+            } catch (error) {
+                document.getElementById('sm4-result').innerHTML = `错误: ${error.message}`;
+            }
+        }
+        
+        // SM4解密
+        function sm4Decrypt() {
+            try {
+                //const ciphertext = document.getElementById('sm4-result').innerText.replace('加密结果:\n', '');
+                const ciphertext = document.getElementById('sm4-plaintext').value;
+                const key = document.getElementById('sm4-key').value;
+                const mode = document.getElementById('sm4-mode').value;
+                const iv = document.getElementById('sm4-iv').value;
+                
+                const plaintext = sm4.decrypt(ciphertext, key, {
+                    mode: mode,
+                    iv: iv
+                });
+                
+                document.getElementById('sm4-result').innerHTML = `解密结果:\n${plaintext}`;
+            } catch (error) {
+                document.getElementById('sm4-result').innerHTML = `错误: ${error.message}`;
+            }
+        }
+        
+        // RSA加密
+        function rsaEncrypt() {
+            try {
+                const plaintext = document.getElementById('rsa-crypt-data').value;
+                const publicKeyText = document.getElementById('rsa-public-key').value;
+                
+                if (!publicKeyText) {
+                    throw new Error('请先输入RSA公钥');
+                }
+                
+                const rsa = new RSA();
+                const publicKey = rsa.importPublicKey(publicKeyText);
+                const ciphertext = rsa.encrypt(publicKey, plaintext);
+                
+                document.getElementById('rsa-result').innerHTML = `加密结果:\n${ciphertext}`;
+            } catch (error) {
+                document.getElementById('rsa-result').innerHTML = `错误: ${error.message}`;
+            }
+        }
+        
+        // RSA解密
+        function rsaDecrypt() {
+            try {
+                //const ciphertext = document.getElementById('rsa-result').innerText.replace('加密结果:\n', '');
+                const ciphertext = document.getElementById('rsa-crypt-data').value
+                const privateKeyText = document.getElementById('rsa-private-key').value;
+                
+                if (!privateKeyText) {
+                    throw new Error('请先输入RSA私钥');
+                }
+                
+                const rsa = new RSA();
+                const privateKey = rsa.importPrivateKey(privateKeyText);
+                const plaintext = rsa.decrypt(privateKey, ciphertext);
+                
+                document.getElementById('rsa-result').innerHTML = `解密结果:\n${plaintext}`;
+            } catch (error) {
+                document.getElementById('rsa-result').innerHTML = `错误: ${error.message}`;
+            }
+        }
+        
+        // SM2加密
+        function sm2Encrypt() {
+            try {
+                const plaintext = document.getElementById('sm2-plaintext').value;
+                const publicKey = document.getElementById('sm2-public-key').value;
+                
+                if (!publicKey) {
+                    throw new Error('请先输入SM2公钥');
+                }
+                
+                const ciphertext = sm2.doEncrypt(plaintext, publicKey);
+                
+                document.getElementById('sm2-result').innerHTML = `加密结果:\n${ciphertext}`;
+            } catch (error) {
+                document.getElementById('sm2-result').innerHTML = `错误: ${error.message}`;
+            }
+        }
+        
+        // SM2解密
+        function sm2Decrypt() {
+            try {
+                //const ciphertext = document.getElementById('sm2-result').innerText.replace('加密结果:\n', '');
+                const ciphertext = document.getElementById('sm2-plaintext').value;
+                const privateKey = document.getElementById('sm2-private-key').value;
+                
+                if (!privateKey) {
+                    throw new Error('请先输入SM2私钥');
+                }
+                
+                const plaintext = sm2.doDecrypt(ciphertext, privateKey);
+                
+                document.getElementById('sm2-result').innerHTML = `解密结果:\n${plaintext}`;
+            } catch (error) {
+                document.getElementById('sm2-result').innerHTML = `错误: ${error.message}`;
+            }
+        }
+        
+        // RSA签名
+        function rsaSign() {
+            try {
+                const data = document.getElementById('rsa-sign-data').value;
+                const privateKeyText = document.getElementById('rsa-sign-private-key').value;
+                
+                if (!privateKeyText) {
+                    throw new Error('请先输入RSA私钥');
+                }
+                
+                const rsa = new RSA();
+                const privateKey = rsa.importPrivateKey(privateKeyText);
+                const signature = rsa.sign(privateKey, data);
+                
+                document.getElementById('rsa-sign-result').innerHTML = `签名结果:\n${signature}`;
+            } catch (error) {
+                document.getElementById('rsa-sign-result').innerHTML = `错误: ${error.message}`;
+            }
+        }
+        
+        // RSA验签
+        function rsaVerify() {
+            try {
+                const data = document.getElementById('rsa-sign-data').value;
+                const signature = document.getElementById('rsa-value-data').value;
+                //const signature = document.getElementById('rsa-sign-result').innerText.replace('签名结果:\n', '');
+                const publicKeyText = document.getElementById('rsa-sign-public-key').value;
+                
+                if (!publicKeyText) {
+                    throw new Error('请先输入RSA公钥');
+                }
+                
+                const rsa = new RSA();
+                const publicKey = rsa.importPublicKey(publicKeyText);
+                const isValid = rsa.verify(publicKey, data, signature);
+                
+                document.getElementById('rsa-sign-result').innerHTML = 
+                    `验签结果: ${isValid ? '签名有效' : '签名无效'}`;
+            } catch (error) {
+                document.getElementById('rsa-sign-result').innerHTML = `错误: ${error.message}`;
+            }
+        }
+        
+        // SM2签名
+        function sm2Sign() {
+            try {
+                const data = document.getElementById('sm2-sign-data').value;
+                const privateKey = document.getElementById('sm2-sign-private-key').value;
+                
+                if (!privateKey) {
+                    throw new Error('请先输入SM2私钥');
+                }
+                
+                const signature = sm2.doSignature(data, privateKey);
+                
+                document.getElementById('sm2-sign-result').innerHTML = `签名结果:\n${signature}`;
+            } catch (error) {
+                document.getElementById('sm2-sign-result').innerHTML = `错误: ${error.message}`;
+            }
+        }
+        
+        // SM2验签
+        function sm2Verify() {
+            try {
+                const data = document.getElementById('sm2-sign-data').value;
+                //const signature = document.getElementById('sm2-sign-result').innerText.replace('签名结果:\n', '');
+                const signature = document.getElementById('sm2-value-data').value;
+                const publicKey = document.getElementById('sm2-sign-public-key').value;
+                
+                if (!publicKey) {
+                    throw new Error('请先输入SM2公钥');
+                }
+                
+                const isValid = sm2.doVerifySignature(data, signature, publicKey);
+                
+                document.getElementById('sm2-sign-result').innerHTML = 
+                    `验签结果: ${isValid ? '签名有效' : '签名无效'}`;
+            } catch (error) {
+                document.getElementById('sm2-sign-result').innerHTML = `错误: ${error.message}`;
+            }
+        }
+
+        // 计算MD5
+        function calculateMD5() {
+            const input = document.getElementById("md5-data").value;
+            
+            if (!input) {
+                alert('请输入要计算MD5的文本');
+                return;
+            }
+            
+            try {
+                // 使用外部MD5库计算MD5
+                const md5Hash = md5(input);
+                
+                // 生成16位MD5（从32位MD5中间截取16位）
+                const md5Hash16 = md5Hash.substring(8, 24);
+                
+                // 生成所有格式的MD5
+                const md5Formats = `32位 MD5 小写:
+${md5Hash}
+
+32位 MD5 大写:
+${md5Hash.toUpperCase()}
+
+16位 MD5 小写:
+${md5Hash16}
+
+16位 MD5 大写:
+${md5Hash16.toUpperCase()}`;
+                
+                currentMD5 = md5Formats;
+                document.getElementById("md5-result").textContent = 
+`MD5 哈希值:
+
+${md5Formats}
+
+输入文本: ${input}
+字符数: ${input.length}`;
+                
+                // 更新组合结果
+                document.getElementById('allMD5').textContent = md5Hash;
+                
+                // 清除错误消息
+                document.getElementById("md5-error").style.display = 'none';
+            } catch (e) {
+                document.getElementById("md5-eesult").textContent = "MD5 计算失败";
+                document.getElementById("md5-error").textContent = `错误: ${e.message}`;
+                document.getElementById("md5-error").style.display = 'block';
+            }
+        }
+        // 处理MD5文件选择
+        function handleFileSelect(input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            selectedFile = file;
+            document.getElementById('md5-file-info').textContent = 
+                `${file.name} (${formatFileSize(file.size)})`;
+            document.getElementById('md5-calc-btn').disabled = false;
+            document.getElementById('file-error').style.display = 'none';
+        }
+        // 格式化文件大小
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // 计算文件MD5
+        function calculateMD5File() {
+            if (!selectedFile) {
+                showError('请先选择文件');
+                return;
+            }
+            
+            const resultElement = document.getElementById('md5-result');
+            const verificationElement = document.getElementById('md5-verification');
+            
+            resultElement.textContent = '计算中...';
+            verificationElement.innerHTML = '';
+            document.getElementById('file-error').style.display = 'none';
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const arrayBuffer = e.target.result;
+                    const hash = calculateMD5(arrayBuffer);
+                    resultElement.textContent = hash;
+                    
+                    // 验证结果
+                    verifyMD5FileResult(selectedFile, hash, verificationElement);
+                } catch (error) {
+                    resultElement.textContent = `错误: ${error.message}`;
+                    showError(`计算错误: ${error.message}`);
+                }
+            };
+            reader.onerror = function() {
+                resultElement.textContent = '文件读取错误';
+                showError('文件读取错误，请重试');
+            };
+            reader.readAsArrayBuffer(selectedFile);
+        }
+        
+        // 显示错误信息
+        function showError(message) {
+            const errorElement = document.getElementById('file-error');
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+        
+        // 复制结果到剪贴板
+        function copyResult(elementId) {
+            const resultElement = document.getElementById(elementId);
+            const text = resultElement.textContent;
+            
+            navigator.clipboard.writeText(text)
+                .then(() => {
+                    alert('结果已复制到剪贴板');
+                })
+                .catch(err => {
+                    console.error('复制失败:', err);
+                    alert('复制失败，请手动复制结果');
+                });
+        }
+        
+        // 计算 SM3
+        function calculateSM3() {
+            const input = document.getElementById("sm3-data").value;
+            
+            if (!input) {
+                alert('请输入要计算SM3的文本');
+                return;
+            }
+            
+            try {
+                // 使用外部SM3库计算SM3
+                const sm3Hash = sm3(input);
+                
+                // 将十六进制哈希值转换为Base64格式
+                const hexToBase64 = (hexString) => {
+                    const byteArray = new Uint8Array(hexString.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
+                    const binaryString = String.fromCharCode.apply(null, byteArray);
+                    return btoa(binaryString);
+                };
+                
+                const sm3Base64 = hexToBase64(sm3Hash);
+                
+                // 生成所有格式的SM3
+                const sm3Formats = `SM3 十六进制小写:
+${sm3Hash.toLowerCase()}
+
+SM3 十六进制大写:
+${sm3Hash.toUpperCase()}
+
+SM3 Base64:
+${sm3Base64}`;
+                
+                currentSM3 = sm3Formats;
+                document.getElementById("sm3-result").textContent = 
+`SM3 哈希值:
+
+${sm3Formats}
+
+输入文本: ${input}
+字符数: ${input.length}`;
+                
+                // 更新组合结果
+                document.getElementById('allSM3').textContent = sm3Hash;
+                
+                // 清除错误消息
+                document.getElementById("sm3Error").style.display = 'none';
+            } catch (e) {
+                document.getElementById("sm3Result").textContent = "SM3 计算失败";
+                document.getElementById("sm3Error").textContent = `错误: ${e.message}`;
+                document.getElementById("sm3Error").style.display = 'block';
+            }
+        }
+        
+        
+        // 验证 MD5
+        function verifyMD5() {
+            const expected = document.getElementById("md5-data").value.trim().toLowerCase();
+            if (!expected) {
+                alert('请输入预期的MD5值');
+                return;
+            }
+            
+            const resultElement = document.getElementById("md5VerificationResult");
+            resultElement.style.display = 'block';
+            
+            // 获取当前MD5值
+            const md5Text = document.getElementById("md5Result").textContent;
+            const md5Match = md5Text.match(/32位 MD5 小写:\s*([a-f0-9]+)/i);
+            
+            if (md5Match && md5Match[1]) {
+                const actual = md5Match[1].toLowerCase();
+                const isMatch = actual === expected;
+                
+                if (isMatch) {
+                    resultElement.innerHTML = `✓ MD5 验证成功<br>计算值: ${actual}<br>预期值: ${expected}`;
+                    resultElement.className = "verification-result verification-success";
+                } else {
+                    resultElement.innerHTML = `✗ MD5 验证失败<br>计算值: ${actual}<br>预期值: ${expected}`;
+                    resultElement.className = "verification-result verification-failure";
+                }
+            } else {
+                resultElement.textContent = "无法获取MD5值，请先计算MD5";
+                resultElement.className = "verification-result verification-failure";
+            }
+        }
+        
+        // 验证 SM3
+        function verifySM3() {
+            const expected = document.getElementById("sm3Expected").value.trim().toLowerCase();
+            if (!expected) {
+                alert('请输入预期的SM3值');
+                return;
+            }
+            
+            const resultElement = document.getElementById("sm3VerificationResult");
+            resultElement.style.display = 'block';
+            
+            // 获取当前SM3值
+            const sm3Text = document.getElementById("sm3Result").textContent;
+            const sm3Match = sm3Text.match(/SM3 十六进制小写:\s*([a-f0-9]+)/i);
+            
+            if (sm3Match && sm3Match[1]) {
+                const actual = sm3Match[1].toLowerCase();
+                const isMatch = actual === expected;
+                
+                if (isMatch) {
+                    resultElement.innerHTML = `✓ SM3 验证成功<br>计算值: ${actual}<br>预期值: ${expected}`;
+                    resultElement.className = "verification-result verification-success";
+                } else {
+                    resultElement.innerHTML = `✗ SM3 验证失败<br>计算值: ${actual}<br>预期值: ${expected}`;
+                    resultElement.className = "verification-result verification-failure";
+                }
+            } else {
+                resultElement.textContent = "无法获取SM3值，请先计算SM3";
+                resultElement.className = "verification-result verification-failure";
+            }
+        }
+
+
+        // Base64 编码
+        function doBase64Encode() {
+            const data = document.getElementById("base64-data").value;
+            const encoded = GMSM.Base64.encode(data);
+            document.getElementById("base64-result").textContent =
+                `Base64 编码: ${encoded}`;
+        }
+
+        // Base64 解码
+        function doBase64Decode() {
+            const base64 = document.getElementById("base64-data").value.trim();
+            try {
+                const decoded = GMSM.Base64.decode(base64);
+                document.getElementById("base64-result").textContent =
+                    `解码结果: ${decoded}`;
+            } catch (e) {
+                alert("Base64 解码失败：" + e.message);
+            }
+        }
+
+        // Base16 编码
+        function doBase16Encode() {
+            const data = document.getElementById("base16-data").value;
+            const encoded = GMSM.Base16.encode(data);
+            document.getElementById("base16-result").textContent =
+                `Base16 编码: ${encoded}`;
+        }
+
+        // Base16 解码
+        function doBase16Decode() {
+            const base16 = document.getElementById("base16-data").value.trim();
+            try {
+                const decoded = GMSM.Base16.decode(base16);
+                document.getElementById("base16-result").textContent =
+                    `解码结果: ${decoded}`;
+            } catch (e) {
+                alert("Base16 解码失败：" + e.message);
+            }
+        }
+
+        // 文件转换
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- 文件转 Base64 部分 ---
+            const fileInput = document.getElementById("fileInput");
+            const base64OutputDiv = document.getElementById("base64Output");
+            // const base64Iframe = document.getElementById("base64Iframe"); // iframe 元素已移除
+
+            if (typeof (FileReader) === 'undefined') {
+                console.error("你的浏览器不支持 FileReader API。");
+                fileInput.setAttribute('disabled', 'disabled');
+                base64OutputDiv.textContent = "你的浏览器不支持文件读取功能。";
+            } else {
+                fileInput.addEventListener('change', parseFileToBase64, false);
+            }
+
+            function parseFileToBase64(event) {
+                const file = event.target.files[0];
+                if (!file) {
+                    base64OutputDiv.textContent = "未选择文件。";
+                    return;
+                }
+
+                const reader = new FileReader();
+
+                reader.onloadstart = () => {
+                    base64OutputDiv.textContent = "正在读取文件...";
+                    // iframe 相关代码已移除
+                };
+
+                reader.onload = (e) => {
+                    const base64 = e.target.result;
+                    base64OutputDiv.textContent = base64;
+                    // iframe 相关代码已移除
+                };
+
+                reader.onerror = (e) => {
+                    console.error("文件读取失败:", e);
+                    base64OutputDiv.textContent = "文件读取失败。";
+                    // iframe 相关代码已移除
+                };
+
+                reader.readAsDataURL(file);
+            }
+
+            // --- Base64 转文件部分 ---
+            const base64Input = document.getElementById('base64Input');
+            const fileNameInput = document.getElementById('fileNameInput');
+            const downloadButton = document.getElementById('downloadButton');
+            const downloadError = document.getElementById('downloadError');
+
+            // MIME 类型到文件扩展名的映射表
+            const mimeToExtMap = {
+                'image/jpeg': 'jpg',
+                'image/png': 'png',
+                'image/gif': 'gif',
+                'image/bmp': 'bmp',
+                'image/webp': 'webp',
+                'image/svg+xml': 'svg',
+                'audio/mpeg': 'mp3',
+                'audio/wav': 'wav',
+                'audio/ogg': 'ogg',
+                'video/mp4': 'mp4',
+                'video/webm': 'webm',
+                'video/ogg': 'ogg',
+                'application/pdf': 'pdf',
+                'application/ofd': 'ofd',
+                'application/zip': 'zip',
+                'application/gzip': 'gz',
+                'application/json': 'json',
+                'application/xml': 'xml',
+                'application/msword': 'doc',
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+                'application/vnd.ms-excel': 'xls',
+                'application/vnd.ms-powerpoint': 'ppt',
+                'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
+                'text/plain': 'txt',
+                'text/html': 'html',
+                'text/css': 'css',
+                'text/javascript': 'js',
+                'application/javascript': 'js',
+                'font/ttf': 'ttf',
+                'font/woff': 'woff',
+                'font/woff2': 'woff2',
+                // 更多常见类型可以继续添加
+            };
+
+            // 根据 MIME 类型获取文件扩展名
+            function getExtensionFromMime(mimeType) {
+                return mimeToExtMap[mimeType.toLowerCase()] || null;
+            }
+
+            // 监听 Base64 输入框的变化，自动填充文件名
+            base64Input.addEventListener('input', () => {
+                const base64String = base64Input.value.trim();
+                const defaultFileName = "downloaded_file"; // 默认文件名
+
+                // 尝试从 Base64 字符串中提取 MIME 类型
+                const mimeMatch = base64String.match(/^data:(.*?);base64,/);
+                let detectedMimeType = null;
+                if (mimeMatch && mimeMatch[1]) {
+                    detectedMimeType = mimeMatch[1];
+                }
+
+                let suggestedExtension = '';
+                if (detectedMimeType) {
+                    suggestedExtension = getExtensionFromMime(detectedMimeType);
+                }
+
+                // 更新文件名输入框
+                if (suggestedExtension) {
+                    fileNameInput.value = `${defaultFileName}.${suggestedExtension}`;
+                } else {
+                    // 如果无法推断，保留默认文件名，不带扩展名，让用户手动添加
+                    fileNameInput.value = defaultFileName;
+                }
+            });
+
+
+            downloadButton.addEventListener('click', () => {
+                downloadError.textContent = ''; // 清空之前的错误信息
+                const base64String = base64Input.value.trim();
+                let fileName = fileNameInput.value.trim(); // 获取用户输入的文件名
+
+                if (!base64String) {
+                    downloadError.textContent = '请输入 Base64 编码。';
+                    return;
+                }
+                if (!fileName) {
+                    downloadError.textContent = '请输入文件名。';
+                    return;
+                }
+
+                try {
+                    let dataUrlPrefix = '';
+                    let base64Data = base64String;
+                    let mimeType = 'application/octet-stream'; // 默认 MIME 类型
+
+                    const commaIndex = base64String.indexOf(',');
+                    if (commaIndex > -1 && base64String.startsWith('data:')) {
+                        dataUrlPrefix = base64String.substring(0, commaIndex + 1);
+                        base64Data = base64String.substring(commaIndex + 1);
+
+                        const mimeMatch = dataUrlPrefix.match(/^data:(.*?);base64,/);
+                        if (mimeMatch && mimeMatch[1]) {
+                            mimeType = mimeMatch[1];
+                        }
+                    }
+
+                    // 如果文件名没有扩展名，尝试根据 MIME 类型添加
+                    const fileNameParts = fileName.split('.');
+                    const currentExt = fileNameParts.length > 1 ? fileNameParts[fileNameParts.length - 1] : '';
+                    const suggestedExt = getExtensionFromMime(mimeType);
+
+                    if (!currentExt && suggestedExt) { // 如果用户没有输入扩展名，且我们能推断出
+                        fileName = `${fileName}.${suggestedExt}`;
+                    } else if (currentExt && suggestedExt && currentExt !== suggestedExt) {
+                        // 如果用户输入了扩展名，但与推断的不符，可以提示或强制使用推断的
+                        console.warn(`文件名扩展名 (${currentExt}) 与推断的 MIME 类型 (${mimeType} -> ${suggestedExt}) 不符。`);
+                    }
+
+
+                    // 将 Base64 字符串解码为二进制数据
+                    const byteCharacters = atob(base64Data);
+                    const byteNumbers = new Array(byteCharacters.length);
+                    for (let i = 0; i < byteCharacters.length; i++) {
+                        byteNumbers[i] = byteCharacters.charCodeAt(i);
+                    }
+                    const byteArray = new Uint8Array(byteNumbers);
+
+                    // 创建 Blob 对象
+                    const blob = new Blob([byteArray], { type: mimeType });
+
+                    // 创建下载链接
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = fileName; // 设置下载的文件名
+
+                    // 模拟点击下载
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+
+                    // 释放 URL 对象
+                    URL.revokeObjectURL(url);
+
+                } catch (error) {
+                    console.error("Base64 转文件失败:", error);
+                    downloadError.textContent = '转换失败，请检查 Base64 编码是否有效。错误: ' + error.message;
+                }
+            });
+        });
+
+        // 生成当前时间戳
+        function generateTimestamp() {
+            const timestamp = Date.now();
+            const milliseconds = timestamp.toString();               // 毫秒时间戳
+            const seconds = Math.floor(timestamp / 1000).toString(); // 秒级时间戳
+            document.getElementById('timestamp-milliseconds').textContent = milliseconds;
+            document.getElementById('timestamp-seconds').textContent = seconds;
+            return timestamp;
+        }
+        
+        // 转换时间戳
+        function timeConvert(){
+            const inputValue = document.getElementById('timestamp-input').value.trim();
+            const detectedUnitEl = document.getElementById('detected-unit');
+            const convertedTimeEl = document.getElementById('converted-time');
+
+            // 清空上次结果
+            detectedUnitEl.textContent = '';
+            convertedTimeEl.textContent = '';
+
+            if (!inputValue) {
+                alert('请输入时间戳');
+                return;
+            }
+
+            const timestampStr = inputValue.replace(/[^0-9]/g, ''); // 去除非数字字符
+            const length = timestampStr.length;
+
+            // 判断位数
+            let unit, timestamp;
+            if (length === 10) {
+                unit = '秒';
+                timestamp = parseInt(timestampStr) * 1000;
+            } else if (length === 13) {
+                unit = '毫秒';
+                timestamp = parseInt(timestampStr);
+            } else {
+                detectedUnitEl.textContent = `⚠️ 检测到 ${length} 位数字，无法确定单位`;
+                convertedTimeEl.textContent = '请确认输入的是10位（秒）或13位（毫秒）时间戳';
+                return;
+            }
+
+            const date = new Date(timestamp);
+            
+            // 检查是否有效日期
+            if (isNaN(date.getTime())) {
+                detectedUnitEl.textContent = '❌ 无效的时间戳';
+                convertedTimeEl.textContent = '';
+                return;
+            }
+
+            const formattedTime = formatDateTime(date);
+            
+            detectedUnitEl.textContent = `✅ 检测为 ${length} 位 ${unit} 级时间戳`;
+            convertedTimeEl.textContent = formattedTime;
+        }
+
+        // 格式化日期时间
+        function formatDateTime(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+
+        }
+
+        /*
+        // 生成随机字符串
+        function generateNonceStr() {
+            const nonceStr = generateUUID();
+            document.getElementById('nonce-result').textContent = nonceStr;
+            return nonceStr;
+        }
+        
+        // 生成UUID
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+        */
+
+        // 字符集定义
+        const kgChars = {
+            alphanumeric: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
+            hex: '0123456789abcdef',
+            base64: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+        };
+
+        // UUID 生成函数
+        function kgGenerateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        // 核心生成逻辑
+        function kgGenerate() {
+            const lengthInput = document.getElementById('kg-length');
+            const typeSelect = document.getElementById('kg-type');
+            const outputEl = document.getElementById('kg-output');
+            const footerEl = document.getElementById('kg-footer');
+
+            let len = parseInt(lengthInput.value);
+            const type = typeSelect.value;
+            const typeText = typeSelect.options[typeSelect.selectedIndex].text;
+
+            // 校验长度
+            if (isNaN(len) || len <= 0) len = 12;
+            lengthInput.value = len;
+            document.getElementById('kg-char-count').textContent = '字符数: ' + len;
+
+            let result = '';
+
+            if (type === 'uuid') {
+                result = kgGenerateUUID();
+            } else {
+                const chars = kgChars[type];
+                for (let i = 0; i < len; i++) {
+                    result += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+            }
+
+            outputEl.textContent = result;
+
+            // 更新底部描述（英文保持与截图一致）
+            const displayLen = type === 'uuid' ? 36 : len;
+            const typeName = type === 'alphanumeric' ? 'alphanumeric' : 
+                             type === 'hex' ? 'hex' : 
+                             type === 'base64' ? 'base64' : 'uuid';
+            footerEl.textContent = `Length: ${displayLen} characters | Type: ${typeName}`;
+        }
+
+        // 复制功能
+        function kgCopy() {
+            const outputText = document.getElementById('kg-output').textContent;
+            navigator.clipboard.writeText(outputText).then(() => {
+                const btn = document.querySelector('.key-gen-btn-copy');
+                const originalText = btn.textContent;
+                btn.textContent = '已复制';
+                setTimeout(() => btn.textContent = originalText, 1500);
+            }).catch(err => {
+                alert('复制失败，请手动选择复制');
+            });
+        }
+
+        // 初始化生成一次
+        //kgGenerate();
+
+        //数据格式化
+        function fmtClearError() {
+            document.getElementById('fmt-error').textContent = '';
+        }
+
+        // 统一执行入口
+        function fmtProcess() {
+            fmtClearError();
+            const type = document.getElementById('fmt-type').value;
+            const input = document.getElementById('fmt-input').value.trim();
+            const output = document.getElementById('fmt-output');
+
+            if (!input) {
+                output.value = '';
+                return;
+            }
+
+            try {
+                switch(type) {
+                    case 'json':
+                        output.value = JSON.stringify(JSON.parse(input), null, 2);
+                        break;
+
+                    case 'yaml':
+                        output.value = fmtFormatYAML(input);
+                        break;
+
+                    case 'xml':
+                        output.value = fmtFormatXML(input);
+                        break;
+
+                    case 'base64':
+                        // 清洗：去空格/换行/特殊字符，补等号
+                        let cleaned = input.replace(/\s+/g, '')
+                                           .replace(/[^A-Za-z0-9+/=]/g, '');
+                        while (cleaned.length % 4 !== 0) {
+                            cleaned += '=';
+                        }
+                        atob(cleaned); // 验证合法性
+                        output.value = cleaned;
+                        break;
+                }
+            } catch (e) {
+                const errorMap = {
+                    json: 'JSON',
+                    xml: 'XML',
+                    yaml: 'YAML',
+                    base64: 'Base64'
+                };
+                document.getElementById('fmt-error').textContent = 
+                    errorMap[type] + ' 格式错误：' + e.message;
+            }
+        }
+
+        // XML 格式化
+        function fmtFormatXML(xml) {
+            try {
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(xml, "text/xml");
+
+                // 检查解析错误
+                if (xmlDoc.getElementsByTagName("parsererror").length > 0) {
+                    throw new Error("XML解析失败");
+                }
+
+                // 使用 XMLSerializer 序列化，配合正则做缩进美化
+                const serializer = new XMLSerializer();
+                let xmlStr = serializer.serializeToString(xmlDoc);
+
+                // 简易美化（生产环境可用 vkBeautify 等库）
+                let formatted = '';
+                let indent = '';
+                xmlStr.split(/>\s*</).forEach(function(node) {
+                    if (node.match(/^\/\w/)) indent = indent.substring(2);
+                    formatted += indent + '<' + node + '>\n';
+                    if (node.match(/^<?\w[^>]*[^/]$/)) indent += '  ';
+                });
+
+                return formatted.substring(1, formatted.length - 2);
+            } catch (e) {
+                return "XML格式化错误：" + e.message;
+            }
+        }
+
+        // YAML 格式化
+        function fmtFormatYAML(yaml) {
+            const lines = yaml.split('\n');
+            let formattedLines = [];
+            let prevIndent = 0;
+            
+            lines.forEach((line, index) => {
+                // 跳过空行和纯注释行
+                if (line.trim() === '' || line.trim().startsWith('#')) {
+                    if (line.trim() === '') {
+                        formattedLines.push('');
+                    } else {
+                        formattedLines.push(line.trim());
+                    }
+                    return;
+                }
+                
+                // 计算当前缩进
+                const currentIndent = line.search(/\S/);
+                const trimmedLine = line.trim();
+                
+                // 处理列表项
+                if (trimmedLine.startsWith('- ')) {
+                    const itemIndent = currentIndent;
+                    formattedLines.push(' '.repeat(itemIndent) + '- ' + trimmedLine.substring(2).trim());
+                } 
+                // 处理键值对
+                else if (trimmedLine.includes(': ')) {
+                    const colonIndex = trimmedLine.indexOf(': ');
+                    const key = trimmedLine.substring(0, colonIndex).trim();
+                    const value = trimmedLine.substring(colonIndex + 2).trim();
+                    
+                    // 如果值是多行文本或特殊格式
+                    if (value.startsWith('|') || value.startsWith('>')) {
+                        formattedLines.push(' '.repeat(currentIndent) + key + ': ' + value);
+                    } else {
+                        formattedLines.push(' '.repeat(currentIndent) + key + ': ' + value);
+                    }
+                }
+                // 处理只有键的情况（值为空或下一行）
+                else if (trimmedLine.endsWith(':') || trimmedLine.match(/:\s*$/)) {
+                    const key = trimmedLine.replace(/:$/, '').trim();
+                    formattedLines.push(' '.repeat(currentIndent) + key + ':');
+                }
+                // 处理纯文本值
+                else {
+                    formattedLines.push(' '.repeat(currentIndent) + trimmedLine);
+                }
+                
+                prevIndent = currentIndent;
+            });
+            
+            // 移除多余空行（最多保留一个连续空行）
+            let result = [];
+            let emptyCount = 0;
+            formattedLines.forEach(line => {
+                if (line === '') {
+                    emptyCount++;
+                    if (emptyCount <= 1) result.push(line);
+                } else {
+                    emptyCount = 0;
+                    result.push(line);
+                }
+            });
+            
+            return result.join('\n');
+        }
+
+        function fmtClear() {
+            document.getElementById('fmt-input').value = '';
+            document.getElementById('fmt-output').value = '';
+            fmtClearError();
+        }
+
+        function fmtCopy() {
+            const output = document.getElementById('fmt-output');
+            if (!output.value) return;
+            navigator.clipboard.writeText(output.value).then(() => {
+                alert('已复制');
+            });
+        }
+
+    </script>
+</body>
+</html>

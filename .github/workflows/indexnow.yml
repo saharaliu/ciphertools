@@ -1,0 +1,40 @@
+name: IndexNow Notify
+
+on:
+  push:
+    branches: [main, master]   # 你默认分支是哪个就留哪个
+    paths:
+      - '**.html'
+      - '**.js'
+      - '**.css'
+      - 'sitemap.xml'
+  workflow_dispatch:            # 允许手动点一次触发
+
+permissions:
+  contents: read
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 先校验密钥文件线上可达
+        run: |
+          curl --fail --silent "${{ secrets.INDEXNOW_KEY_LOCATION }}" \
+            | grep -qx "${{ secrets.INDEXNOW_KEY }}"
+          echo "密钥文件校验通过"
+
+      - name: 等 GitHub Pages 部署生效
+        run: sleep 60
+
+      - name: 提交首页 URL 给 IndexNow
+        run: |
+          curl --fail-with-body -X POST "https://api.indexnow.org/indexnow" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -d '{
+              "host": "saharaliu.github.io",
+              "key": "${{ secrets.INDEXNOW_KEY }}",
+              "keyLocation": "${{ secrets.INDEXNOW_KEY_LOCATION }}",
+              "urlList": [
+                "https://saharaliu.github.io/ciphertools/"
+              ]
+            }'

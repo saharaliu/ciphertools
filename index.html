@@ -234,7 +234,7 @@
         <div class="tab" data-tab="base">编码转换</div>
         <div class="tab" data-tab="file">文件转换</div>
         <div class="tab" data-tab="tool">数据生成</div>
-        <div class="tab" data-tab="format">数据格式化</div>
+        <!--<div class="tab" data-tab="format">数据格式化</div> -->
     </div>
 
     <!-- 密钥对生成 -->
@@ -300,8 +300,8 @@
                     <label>初始化向量 (IV):</label>
                     <input type="text" id="aes-iv" value="1234567890ABCDEF">
                 </div>
-                <button onclick="aesEncryptWrapper()">AES加密</button>
-                <button onclick="aesDecryptWrapper()">AES解密</button>
+                <button onclick="aesEncrypt()">AES加密</button>
+                <button onclick="aesDecrypt()">AES解密</button>
                 <div class="result" id="aes-result"></div>
             </div>
 
@@ -475,6 +475,13 @@
                 <button onclick="calculateSM3()">计算SM3</button>
                 <!--<button onclick="verifySM3()">验证SM3</button>-->
                 <div class="result" id="sm3-result"></div>
+                <div class="input-group">
+                    <label>文件上传:</label>
+                    <input type="file" id="sm3-file-input" onchange="handleSM3FileSelect(this)">
+                    <span id="sm3-file-name">未选择文件</span>
+                </div>
+                <button onclick="calculateSM3File()">计算文件SM3</button>
+                <div class="result" id="sm3-file-result"></div>
             </div>
         </div>
     </div>
@@ -484,32 +491,48 @@
         <div class="info">
             <p>使用各种编码进行转换操作。</p>
         </div>
-
         <div class="container">
-            <!-- base64编码 -->
+
             <div class="algorithm-card">
-                <h3 class="algorithm-title">base64编码</h3>
+                <h3 class="algorithm-title" id="conv-title">base64编码</h3>
+                <div class="input-group">
+                    <label>格式类型:</label>
+                    <select id="conv-type" onchange="convSwitchType()">
+                        <option value="base64">Base64</option>
+                        <option value="hex">Hex</option>
+                    </select>
+                </div>
                 <div class="input-group">
                     <label>原始数据:</label>
-                    <textarea id="base64-data" placeholder="请输入要编码的数据">这是一段需要编码的数据</textarea>
+                    <textarea id="conv-data" placeholder="请输入要编码的数据">这是一段需要编码的数据</textarea>
                 </div>
-
-                <button onclick="doBase64Encode()">base64编码</button>
-                <button onclick="doBase64Decode()">base64解码</button>
-                <div class="result" id="base64-result"></div>
+                <button id="conv-btn-encode" onclick="doConvEncode()">base64编码</button>
+                <button id="conv-btn-decode" onclick="doConvDecode()">base64解码</button>
+                <div class="result" id="conv-result"></div>
             </div>
-
-            <!-- hex编码 -->
             <div class="algorithm-card">
-                <h3 class="algorithm-title">hex编码</h3>
+                <h3 class="algorithm-title">数据格式化</h3>
+                <label>格式类型</label>
+                <select id="fmt-type" class="fmt-select">
+                    <option value="base64">Base64</option>
+                    <option value="json">JSON</option>
+                    <option value="yaml">YAML</option>
+                    <option value="xml">XML</option>
+                </select>
+
                 <div class="input-group">
-                    <label>原始数据:</label>
-                    <textarea id="base16-data" placeholder="请输入要编码的数据">这是一段需要编码的数据</textarea>
+                    <textarea id="fmt-input" class="fmt-textarea" placeholder="请输入内容..."></textarea>
                 </div>
 
-                <button onclick="doBase16Encode()">hex编码</button>
-                <button onclick="doBase16Decode()">hex解码</button>
-                <div class="result" id="base16-result"></div>
+                <div class="input-group">
+                    <button class="fmt-btn fmt-btn-main" onclick="fmtProcess()">格式化</button>
+                    <button class="fmt-btn fmt-btn-clr" onclick="fmtClear()">清空</button>
+                    <button class="fmt-btn fmt-btn-cpy" onclick="fmtCopy()">复制结果</button>
+                </div>
+                <div id="fmt-error"></div>
+                <div class="result">
+                    <textarea id="fmt-output" class="fmt-textarea" placeholder="处理结果..." readonly></textarea>
+                </div>
             </div>
         </div>
     </div>
@@ -614,6 +637,7 @@
     </div>
 
     <!-- 数据格式化 -->
+    <!--
     <div id="format" class="tab-content">
         <div class="info">
             <p>对BASE64、JSON、YAML、XML进行格式化</p>
@@ -646,7 +670,7 @@
         </div>
 
     </div>
-
+    -->
 
     <!-- 引入加密算法库 -->
     <script src="aes.js"></script>
@@ -700,38 +724,44 @@
             }
         }
 
-        // AES加密  ----待优化
+        // AES加密（异步）
         function aesEncrypt() {
-            try {
-                const plaintext = document.getElementById('aes-plaintext').value;
-                const key = document.getElementById('aes-key').value;
-                const mode = document.getElementById('aes-mode').value;
-                const iv = document.getElementById('aes-iv').value;
+            const resultEl = document.getElementById('aes-result');
+            const plaintext = document.getElementById('aes-plaintext').value;
+            const key = document.getElementById('aes-key').value;
+            const mode = document.getElementById('aes-mode').value;
+            const iv = document.getElementById('aes-iv').value;
 
-                const aes = new AES();
-                const ciphertext = aes.encrypt(plaintext, key, mode, 'PKCS7', iv);
-
-                document.getElementById('aes-result').innerHTML = `加密结果:\n${ciphertext}`;
-            } catch (error) {
-                document.getElementById('aes-result').innerHTML = `错误: ${error.message}`;
-            }
+            resultEl.textContent = '加密中...';
+            new AES().encrypt(plaintext, key, mode, 'PKCS7', iv)
+                .then(ciphertext => {
+                    resultEl.textContent = ciphertext;   // 纯密文，不加前缀
+                })
+                .catch(error => {
+                    resultEl.textContent = '错误: ' + error.message;
+                });
         }
 
-        // AES解密  ----待优化
+        // AES解密（异步）
         function aesDecrypt() {
-            try {
-                const ciphertext = document.getElementById('aes-result').innerText.replace('加密结果:\n', '');
-                const key = document.getElementById('aes-key').value;
-                const mode = document.getElementById('aes-mode').value;
-                const iv = document.getElementById('aes-iv').value;
+            const resultEl = document.getElementById('aes-result');
+            const ciphertext = document.getElementById('aes-plaintext').value.trim();
+            const key = document.getElementById('aes-key').value;
+            const mode = document.getElementById('aes-mode').value;
+            const iv = document.getElementById('aes-iv').value;
 
-                const aes = new AES();
-                const plaintext = aes.decrypt(ciphertext, key, mode, 'PKCS7', iv);
-
-                document.getElementById('aes-result').innerHTML = `解密结果:\n${plaintext}`;
-            } catch (error) {
-                document.getElementById('aes-result').innerHTML = `错误: ${error.message}`;
+            if (!ciphertext) {
+                resultEl.textContent = '错误: 请把要解密的密文粘贴到「明文」框';
+                return;
             }
+            resultEl.textContent = '解密中...';
+            new AES().decrypt(ciphertext, key, mode, 'PKCS7', iv)
+                .then(plaintext => {
+                    resultEl.textContent = plaintext;    // 纯明文
+                })
+                .catch(error => {
+                    resultEl.textContent = '错误: ' + error.message;
+                });
         }
 
         // SM4加密
@@ -1059,6 +1089,43 @@ ${md5Formats}
                 });
         }
 
+        // 计算文件 SM3
+        let sm3SelectedFile = null;
+
+        function handleSM3FileSelect(input) {
+            sm3SelectedFile = input.files[0] || null;
+            document.getElementById('sm3-file-name').textContent =
+                sm3SelectedFile ? sm3SelectedFile.name : '未选择文件';
+        }
+
+        function calculateSM3File() {
+            if (!sm3SelectedFile) {
+                showError('请先选择文件');
+                return;
+            }
+
+            const resultElement = document.getElementById('sm3-file-result');
+            resultElement.textContent = '计算中...';
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const arrayBuffer = e.target.result;
+                    //const hash = calculateSM3(arrayBuffer);
+                    const hash = GMSM.SM3.hash(Array.from(new Uint8Array(arrayBuffer)));
+                    resultElement.textContent = hash;
+                } catch (error) {
+                    resultElement.textContent = `错误: ${error.message}`;
+                    showError(`计算错误: ${error.message}`);
+                }
+            };
+            reader.onerror = function () {
+                resultElement.textContent = '文件读取错误';
+                showError('文件读取错误，请重试');
+            };
+            reader.readAsArrayBuffer(sm3SelectedFile);
+        }
+
         // 计算 SM3
         function calculateSM3() {
             const input = document.getElementById("sm3-data").value;
@@ -1178,20 +1245,35 @@ ${sm3Formats}
         }
 
 
+        // 数据编码
+        function doConvEncode() {
+            document.getElementById('conv-type').value === 'base64' ? doBase64Encode() : doBase16Encode();
+        }
+        function doConvDecode() {
+            document.getElementById('conv-type').value === 'base64' ? doBase64Decode() : doBase16Decode();
+        }
+
+        function convSwitchType() {
+            const t = document.getElementById('conv-type').value;
+            const isB64 = t === 'base64';
+            document.getElementById('conv-title').textContent = isB64 ? 'base64编码' : 'hex编码';
+            document.getElementById('conv-btn-encode').textContent = isB64 ? 'base64编码' : 'hex编码';
+            document.getElementById('conv-btn-decode').textContent = isB64 ? 'base64解码' : 'hex解码';
+        }
         // Base64 编码
         function doBase64Encode() {
-            const data = document.getElementById("base64-data").value;
+            const data = document.getElementById("conv-data").value;
             const encoded = GMSM.Base64.encode(data);
-            document.getElementById("base64-result").textContent =
+            document.getElementById("conv-result").textContent =
                 `Base64 编码: ${encoded}`;
         }
 
         // Base64 解码
         function doBase64Decode() {
-            const base64 = document.getElementById("base64-data").value.trim();
+            const base64 = document.getElementById("conv-data").value.trim();
             try {
                 const decoded = GMSM.Base64.decode(base64);
-                document.getElementById("base64-result").textContent =
+                document.getElementById("conv-result").textContent =
                     `解码结果: ${decoded}`;
             } catch (e) {
                 alert("Base64 解码失败：" + e.message);
@@ -1200,18 +1282,18 @@ ${sm3Formats}
 
         // Base16 编码
         function doBase16Encode() {
-            const data = document.getElementById("base16-data").value;
+            const data = document.getElementById("conv-data").value;
             const encoded = GMSM.Base16.encode(data);
-            document.getElementById("base16-result").textContent =
+            document.getElementById("conv-result").textContent =
                 `Base16 编码: ${encoded}`;
         }
 
         // Base16 解码
         function doBase16Decode() {
-            const base16 = document.getElementById("base16-data").value.trim();
+            const base16 = document.getElementById("conv-data").value.trim();
             try {
                 const decoded = GMSM.Base16.decode(base16);
-                document.getElementById("base16-result").textContent =
+                document.getElementById("conv-result").textContent =
                     `解码结果: ${decoded}`;
             } catch (e) {
                 alert("Base16 解码失败：" + e.message);

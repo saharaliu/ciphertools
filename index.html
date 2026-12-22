@@ -724,44 +724,49 @@
             }
         }
 
-        // AES加密（异步）
+        // AES加密
         function aesEncrypt() {
-            const resultEl = document.getElementById('aes-result');
-            const plaintext = document.getElementById('aes-plaintext').value;
-            const key = document.getElementById('aes-key').value;
-            const mode = document.getElementById('aes-mode').value;
-            const iv = document.getElementById('aes-iv').value;
+            try {
+                const plaintext = document.getElementById('aes-plaintext').value;
+                const key = document.getElementById('aes-key').value;
+                const mode = document.getElementById('aes-mode').value;
+                const iv = document.getElementById('aes-iv').value;
 
-            resultEl.textContent = '加密中...';
-            new AES().encrypt(plaintext, key, mode, 'PKCS7', iv)
-                .then(ciphertext => {
-                    resultEl.textContent = ciphertext;   // 纯密文，不加前缀
-                })
-                .catch(error => {
-                    resultEl.textContent = '错误: ' + error.message;
-                });
+                new AES().encrypt(plaintext, key, mode, 'PKCS7', iv)
+                    .then(ciphertext => {
+                        document.getElementById('aes-result').innerHTML = `加密结果:\n${ciphertext}`;
+                    })
+                    .catch(error => {
+                        document.getElementById('aes-result').innerHTML = `错误: ${error.message}`;
+                    });
+            } catch (error) {
+                document.getElementById('aes-result').innerHTML = `错误: ${error.message}`;
+            }
         }
 
-        // AES解密（异步）
+        // AES解密
         function aesDecrypt() {
-            const resultEl = document.getElementById('aes-result');
-            const ciphertext = document.getElementById('aes-plaintext').value.trim();
-            const key = document.getElementById('aes-key').value;
-            const mode = document.getElementById('aes-mode').value;
-            const iv = document.getElementById('aes-iv').value;
+            try {
+                const ciphertext = document.getElementById('aes-plaintext').value.trim();
+                const key = document.getElementById('aes-key').value;
+                const mode = document.getElementById('aes-mode').value;
+                const iv = document.getElementById('aes-iv').value;
 
-            if (!ciphertext) {
-                resultEl.textContent = '错误: 请把要解密的密文粘贴到「明文」框';
-                return;
+                if (!ciphertext) {
+                    document.getElementById('aes-result').innerHTML = `错误: 请先粘贴要解密的密文`;
+                    return;
+                }
+
+                new AES().decrypt(ciphertext, key, mode, 'PKCS7', iv)
+                    .then(plaintext => {
+                        document.getElementById('aes-result').innerHTML = `解密结果:\n${plaintext}`;
+                    })
+                    .catch(error => {
+                        document.getElementById('aes-result').innerHTML = `错误: ${error.message}`;
+                    });
+            } catch (error) {
+                document.getElementById('aes-result').innerHTML = `错误: ${error.message}`;
             }
-            resultEl.textContent = '解密中...';
-            new AES().decrypt(ciphertext, key, mode, 'PKCS7', iv)
-                .then(plaintext => {
-                    resultEl.textContent = plaintext;    // 纯明文
-                })
-                .catch(error => {
-                    resultEl.textContent = '错误: ' + error.message;
-                });
         }
 
         // SM4加密

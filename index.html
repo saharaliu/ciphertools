@@ -238,7 +238,7 @@
             flex-wrap: nowrap;
             gap: 8px;
             margin-bottom: 15px;
-            min-width: 0; 
+            min-width: 0;
         }
 
         .file-row button {
@@ -253,7 +253,7 @@
         }
 
         .file-name {
-            flex: 1 1 auto; 
+            flex: 1 1 auto;
             min-width: 0;
             color: #888;
             font-size: 13px;
@@ -753,6 +753,9 @@
     <script src="gmsm-all.js"></script>
 
     <script>
+        let selectedFile = null;
+
+
         // 标签切换功能
         document.querySelectorAll('.tab').forEach(tab => {
             tab.addEventListener('click', function () {
@@ -1077,12 +1080,12 @@ ${md5Formats}
 字符数: ${input.length}`;
 
                 // 更新组合结果
-                document.getElementById('allMD5').textContent = md5Hash;
+                //document.getElementById('allMD5').textContent = md5Hash;
 
                 // 清除错误消息
                 document.getElementById("md5-error").style.display = 'none';
             } catch (e) {
-                document.getElementById("md5-eesult").textContent = "MD5 计算失败";
+                document.getElementById("md5-error").textContent = "MD5 计算失败";
                 document.getElementById("md5-error").textContent = `错误: ${e.message}`;
                 document.getElementById("md5-error").style.display = 'block';
             }
@@ -1096,7 +1099,7 @@ ${md5Formats}
             document.getElementById('md5-file-info').textContent =
                 `${file.name} (${formatFileSize(file.size)})`;
             document.getElementById('md5-calc-btn').disabled = false;
-            document.getElementById('file-error').style.display = 'none';
+            document.getElementById('md5-error').style.display = 'none';
         }
         // 格式化文件大小
         function formatFileSize(bytes) {
@@ -1108,6 +1111,48 @@ ${md5Formats}
         }
 
         // 计算文件MD5
+        function md5Bytes(bytes) {
+            var S = [7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+                5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+                4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+                6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21];
+            var K = [];
+            for (var i = 0; i < 64; i++) K.push(Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296));
+            function add(x, y) {var l = (x & 0xffff) + (y & 0xffff); return ((l >> 16) + (x >> 16) + (y >> 16)) << 16 | (l & 0xffff);}
+            function rol(x, c) {return x << c | x >>> (32 - c);}
+            function rot(x, y) {return x >>> y | x << (32 - y);}
+            function F(x, y, z) {return x & y | ~x & z;}
+            function G(x, y, z) {return x & z | y & ~z;}
+            function H(x, y, z) {return x ^ y ^ z;}
+            function I(x, y, z) {return y ^ (x | ~z);}
+            function step(f, a, b, c, d, x, s, t) {return add(rol(add(add(a, f), add(x, t)), s), b);}
+            var nBits = bytes.length * 8;
+            var pad = new Uint8Array((((bytes.length + 8) >> 6) + 1) << 6);
+            pad.set(bytes); pad[bytes.length] = 0x80;
+            var dv = new DataView(pad.buffer);
+            dv.setUint32(pad.length - 8, nBits, true); dv.setUint32(pad.length - 4, Math.floor(nBits / 4294967296), true);
+            var w = new Int32Array(pad.length >> 2);
+            for (var j = 0; j < w.length; j++) w[j] = dv.getInt32(j * 4, true);
+            var A = 0x67452301, B = 0xefcdab89, C = 0x98badcfe, D = 0x10325476;
+            for (var k = 0; k < w.length; k += 16) {
+                var a = A, b = B, c = C, d = D;
+                for (var m = 0; m < 64; m++) {
+                    var f, x;
+                    if (m < 16) {f = F(b, c, d); x = w[k + m];}
+                    else if (m < 32) {f = G(b, c, d); x = w[k + (5 * m + 1) % 16];}
+                    else if (m < 48) {f = H(b, c, d); x = w[k + (3 * m + 5) % 16];}
+                    else {f = I(b, c, d); x = w[k + (7 * m) % 16];}
+                    var tmp = d; d = c; c = b;
+                    b = add(b, rol(add(add(a, f), add(x, K[m])), S[m]));
+                    a = tmp;
+                }
+                A = add(A, a); B = add(B, b); C = add(C, c); D = add(D, d);
+            }
+            function hex(n) {var s = ''; for (var p = 0; p < 4; p++)s += ((n >> (p * 8)) & 0xff).toString(16).padStart(2, '0'); return s;}
+            return hex(A) + hex(B) + hex(C) + hex(D);
+        }
+
+
         function calculateMD5File() {
             if (!selectedFile) {
                 showError('请先选择文件');
@@ -1115,28 +1160,22 @@ ${md5Formats}
             }
 
             const resultElement = document.getElementById('md5-result');
-            const verificationElement = document.getElementById('md5-verification');
-
             resultElement.textContent = '计算中...';
-            verificationElement.innerHTML = '';
-            document.getElementById('file-error').style.display = 'none';
+            document.getElementById('md5-error').style.display = 'none';
 
             const reader = new FileReader();
             reader.onload = function (e) {
                 try {
-                    const arrayBuffer = e.target.result;
-                    const hash = calculateMD5(arrayBuffer);
-                    resultElement.textContent = hash;
-
-                    // 验证结果
-                    verifyMD5FileResult(selectedFile, hash, verificationElement);
+                    const bytes = new Uint8Array(e.target.result);
+                    const hash = md5Bytes(bytes);
+                    resultElement.textContent = `MD5 哈希值:\n\n${hash}`;
                 } catch (error) {
-                    resultElement.textContent = `错误: ${error.message}`;
-                    showError(`计算错误: ${error.message}`);
+                    resultElement.textContent = '';
+                    showError('计算错误: ' + error.message);
                 }
             };
             reader.onerror = function () {
-                resultElement.textContent = '文件读取错误';
+                resultElement.textContent = '';
                 showError('文件读取错误，请重试');
             };
             reader.readAsArrayBuffer(selectedFile);
@@ -1144,7 +1183,7 @@ ${md5Formats}
 
         // 显示错误信息
         function showError(message) {
-            const errorElement = document.getElementById('file-error');
+            const errorElement = document.getElementById('md5-error');
             errorElement.textContent = message;
             errorElement.style.display = 'block';
         }
@@ -1211,10 +1250,8 @@ ${md5Formats}
             }
 
             try {
-                // 使用外部SM3库计算SM3
                 const sm3Hash = sm3(input);
 
-                // 将十六进制哈希值转换为Base64格式
                 const hexToBase64 = (hexString) => {
                     const byteArray = new Uint8Array(hexString.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
                     const binaryString = String.fromCharCode.apply(null, byteArray);
@@ -1223,7 +1260,6 @@ ${md5Formats}
 
                 const sm3Base64 = hexToBase64(sm3Hash);
 
-                // 生成所有格式的SM3
                 const sm3Formats = `SM3 十六进制小写:
 ${sm3Hash.toLowerCase()}
 
@@ -1242,15 +1278,17 @@ ${sm3Formats}
 输入文本: ${input}
 字符数: ${input.length}`;
 
-                // 更新组合结果
-                document.getElementById('allSM3').textContent = sm3Hash;
+                // 原第 1248 行 allSM3 已删除（元素不存在）
 
-                // 清除错误消息
-                document.getElementById("sm3Error").style.display = 'none';
+                const errEl = document.getElementById("sm3Error");
+                if (errEl) errEl.style.display = 'none';   // 存在才操作，不存在跳过
             } catch (e) {
-                document.getElementById("sm3Result").textContent = "SM3 计算失败";
-                document.getElementById("sm3Error").textContent = `错误: ${e.message}`;
-                document.getElementById("sm3Error").style.display = 'block';
+                document.getElementById("sm3-result").textContent = "SM3 计算失败";
+                const errEl = document.getElementById("sm3Error");
+                if (errEl) {
+                    errEl.textContent = `错误: ${e.message}`;
+                    errEl.style.display = 'block';
+                }
             }
         }
 

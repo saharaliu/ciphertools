@@ -40,6 +40,7 @@
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
             padding: 20px;
             transition: transform 0.3s ease;
+            min-width: 0;
         }
 
         .algorithm-card:hover {
@@ -219,6 +220,58 @@
                 flex: 1 1 100%;
                 /* 单列布局 */
             }
+        }
+
+        #downloadBtnRow {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            /* 关键：两端对齐，第一个左、第二个右 */
+            gap: 8px;
+        }
+
+        /* 输出区包一层，作为定位基准 */
+        .file-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            gap: 8px;
+            margin-bottom: 15px;
+            min-width: 0; 
+        }
+
+        .file-row button {
+            flex: 0 0 auto;
+            white-space: nowrap;
+        }
+
+        .file-row .copy-btn {
+            margin-left: auto;
+            flex: 0 0 auto;
+            /*margin-bottom: 0;*/
+        }
+
+        .file-name {
+            flex: 1 1 auto; 
+            min-width: 0;
+            color: #888;
+            font-size: 13px;
+            /*margin-left: 8px;*/
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-left: 0;
+        }
+
+        footer.site-footer {
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 30px;
+            color: #888;
+            font-size: 13px;
+            line-height: 1.6;
+            border-top: 1px solid #eee;
         }
     </style>
 </head>
@@ -549,28 +602,45 @@
             <div class="algorithm-card">
                 <h3 class="algorithm-title">文件转 Base64</h3>
                 <p>请选择一个文件，其 Base64 编码将显示在下方的区域中。</p>
+                <!--
                 <label for="file-input" class="upload-button">选择文件</label>
                 <input type="file" id="fileInput" />
+                -->
+                <div class="file-row">
+                    <button type="button" onclick="document.getElementById('fileInput').click()">选择文件</button>
+                    <input type="file" id="fileInput" style="display:none;" />
+                    <span id="fileNameLabel" class="file-name">文件名: 未选择文件</span>
+                    <button type="button" class="copy-btn" onclick="copyResult('base64Output')">复制结果</button>
+                </div>
                 <!--<input type="file" id="fileInput" multiple style="display: none;"/>-->
                 <div class="output-container">
                     <p><strong>文件 Base64 编码:</strong></p>
                     <div id="base64Output" class="output-content"></div>
                 </div>
+                <!--
+                <div class="input-group" style="margin-top: 12px;">
+                    <button onclick="copyResult('base64Output')">复制结果</button>
+                </div>
+                -->
             </div>
 
 
             <!-- 第二个工具：Base64 转文件 -->
             <div class="algorithm-card">
                 <h3 class="algorithm-title">Base64 转文件</h3>
-                <p>粘贴 Base64 编码，系统将尝试自动识别文件类型并填充文件名（也可手动修改）。</p>
+                <p>粘贴 Base64 编码，系统将尝试自动识别文件类型（也可手动修改）。</p>
+                <div class="input-group" id="downloadBtnRow">
+                    <button type="button" id="downloadButton">转换并下载文件</button>
+                    <button type="button" class="clearBtn" onclick="clearBase64Form()">清空内容</button>
+                </div>
                 <label for="base64Input">粘贴 Base64 编码:</label>
                 <textarea id="base64Input"
                     placeholder="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg=="></textarea>
 
-                <label for="fileNameInput">文件名 (包含扩展名):</label>
-                <input type="text" id="fileNameInput" value="downloaded_file" />
-
-                <button id="downloadButton">转换并下载文件</button>
+                <div class="input-group">
+                    <label for="fileNameInput">文件名 (包含扩展名):</label>
+                    <input type="text" id="fileNameInput" value="downloaded_file" />
+                </div>
                 <p id="downloadError" class="error-message"></p>
             </div>
         </div>
@@ -1322,10 +1392,13 @@ ${sm3Formats}
 
             function parseFileToBase64(event) {
                 const file = event.target.files[0];
+                const nameLabel = document.getElementById('fileNameLabel');
                 if (!file) {
                     base64OutputDiv.textContent = "未选择文件。";
+                    if (nameLabel) nameLabel.textContent = '文件名: 未选择文件';
                     return;
                 }
+                if (nameLabel) nameLabel.textContent = '文件名: ' + file.name;
 
                 const reader = new FileReader();
 
@@ -1817,6 +1890,17 @@ ${sm3Formats}
             });
         }
 
+        function clearBase64Form() {
+            document.getElementById('base64Input').value = '';              // Base64 粘贴框
+            document.getElementById('fileNameInput').value = 'downloaded_file'; // 恢复默认文件名
+        }
+
+    </script>
+    <footer class="site-footer">
+        Copyright © <span id="copyright-year">2026</span> saharaliu. All Rights Reserved.
+    </footer>
+    <script>
+        document.getElementById('copyright-year').textContent = new Date().getFullYear();
     </script>
 </body>
 

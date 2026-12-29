@@ -10,7 +10,10 @@
 </head>
 
 <body>
-    <h1>国际、国密加密算法工具集合</h1>
+    <header class="page-header">
+        <h1>国际、国密加密算法工具集合</h1>
+        <p class="subtitle">RSA · SM2 · AES · SM3 · SM4 — Online Crypto Toolkit</p>
+    </header>
 
     <nav class="tabs" role="tablist">
         <div class="tab active" data-tab="keygen" role="tab">密钥对生成</div>
@@ -527,7 +530,7 @@
                     <button class="btn btn-ghost btn-sm" onclick="copyField('base64Output', this)">复制结果</button>
                     <button class="btn btn-ghost btn-sm" onclick="clearFields('base64Output,fileNameLabel')">清空</button>
                 </div>
-                <div class="result output-content" id="base64Output">文件 Base64 编码</div>
+                <div class="result" id="base64Output">文件 Base64 编码</div>
             </section>
 
             <section class="algorithm-card">

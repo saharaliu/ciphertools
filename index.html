@@ -524,11 +524,18 @@
         <div class="container">
             <section class="algorithm-card">
                 <h3 class="algorithm-title">文件转 Base64</h3>
-                <p class="hint">选择一个文件，其 Base64 Data URL 将显示在下方的区域中。</p>
+                <p class="hint">选择一个文件，其 Base64 编码将显示在下方的区域中，可通过「输出格式」切换是否包含 Data URL 头部。</p>
                 <div class="file-picker">
                     <button class="btn btn-secondary" type="button" onclick="document.getElementById('fileInput').click()">选择文件</button>
                     <input type="file" id="fileInput" class="visually-hidden">
                     <span class="file-name" id="fileNameLabel">文件名: 未选择文件</span>
+                </div>
+                <div class="field">
+                    <label for="fileB64Mode">输出格式</label>
+                    <select id="fileB64Mode" onchange="updateFileBase64Output()">
+                        <option value="raw" selected>仅 Base64 编码</option>
+                        <option value="full">包含头部信息（Data URL）</option>
+                    </select>
                 </div>
                 <div class="action-row">
                     <button class="btn btn-ghost btn-sm" onclick="copyField('base64Output', this)">复制结果</button>
@@ -541,9 +548,8 @@
                 <h3 class="algorithm-title">Base64 转文件</h3>
                 <p class="hint">粘贴 Base64 编码，系统将尝试自动识别文件类型（也可手动修改）。</p>
                 <div class="field">
-                    <div class="field-head"><label for="base64Input">粘贴 Base64 编码</label><button type="button" class="field-clear" onclick="clearFields('base64Input')">清除</button></div>
-                    <textarea id="base64Input"
-                        placeholder="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg=="></textarea>
+                    <div class="field-head"><label for="base64Input">粘贴 Base64 编码</label><button type="button" class="field-clear" onclick="clearBase64Input()">清除</button></div>
+                    <textarea id="base64Input" placeholder="粘贴 data:image/png;base64,... 或纯 Base64 编码">data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==</textarea>
                 </div>
                 <div class="field">
                     <div class="field-head"><label for="fileNameInput">文件名 (包含扩展名)</label><button type="button" class="field-clear" onclick="clearFields('fileNameInput')">清除</button></div>
@@ -551,7 +557,7 @@
                 </div>
                 <div class="action-row">
                     <button class="btn btn-primary" type="button" id="downloadButton">转换并下载文件</button>
-                    <button class="btn btn-ghost btn-sm" onclick="clearBase64Form()">清空内容</button>
+                    <button class="btn btn-ghost btn-sm" onclick="clearBase64Input()">清空内容</button>
                 </div>
                 <div class="error-text" id="downloadError"></div>
             </section>

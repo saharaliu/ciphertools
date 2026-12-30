@@ -1,6 +1,7 @@
 /* 国际、国密加密算法工具集合 - 页面逻辑 */
 
 let selectedFile = null;
+        let lastFileDataUrl = '';
 
         // 演示用默认密钥对（仅用于本地测试，请勿用于生产环境）
         const DEFAULT_RSA_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
@@ -101,6 +102,17 @@ gJlaASqD
             if (label) label.textContent = '文件名: 未选择文件';
             const out = document.getElementById('base64Output');
             if (out) out.textContent = '文件 Base64 编码';
+            lastFileDataUrl = '';
+        }
+
+        function updateFileBase64Output() {
+            const modeEl = document.getElementById('fileB64Mode');
+            const out = document.getElementById('base64Output');
+            if (!out || !lastFileDataUrl) return;
+            const comma = lastFileDataUrl.indexOf(',');
+            out.textContent = (!modeEl || modeEl.value !== 'full') && comma > -1
+                ? lastFileDataUrl.slice(comma + 1)
+                : lastFileDataUrl;
         }
 
 
@@ -1571,6 +1583,62 @@ ${sm3Formats}
             }
         }
 
+        // 基于文件魔数与 ZIP 内部结构的格式嗅探（修正浏览器给出的 application/octet-stream）
+        function sniffFileType(bytes, fileName) {
+            const b = bytes;
+            if (!b || b.length < 4) return null;
+            const starts = sig => sig.every((v, i) => b[i] === v);
+            const asciiAt = (off, s) => {
+                if (off + s.length > b.length) return false;
+                for (let i = 0; i < s.length; i++) if (b[off + i] !== s.charCodeAt(i)) return false;
+                return true;
+            };
+            const head = new Uint8Array(b.subarray(0, Math.min(65536, b.length)));
+            const tail = b.length > 65536 ? new Uint8Array(b.subarray(b.length - 65536)) : head;
+            const hasAscii = s => {
+                const needle = new TextEncoder().encode(s);
+                const scan = arr => {
+                    outer: for (let i = 0; i + needle.length <= arr.length; i++) {
+                        for (let j = 0; j < needle.length; j++) if (arr[i + j] !== needle[j]) continue outer;
+                        return true;
+                    }
+                    return false;
+                };
+                return scan(head) || scan(tail);
+            };
+            const nameExt = (String(fileName || '').match(/\.([A-Za-z0-9]+)$/) || [,''])[1].toLowerCase();
+
+            if (starts([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) return {mime: 'image/png', ext: 'png'};
+            if (starts([0xFF, 0xD8, 0xFF])) return {mime: 'image/jpeg', ext: 'jpg'};
+            if (starts([0x47, 0x49, 0x46, 0x38])) return {mime: 'image/gif', ext: 'gif'};
+            if (starts([0x42, 0x4D])) return {mime: 'image/bmp', ext: 'bmp'};
+            if (starts([0x25, 0x50, 0x44, 0x46, 0x2D])) return {mime: 'application/pdf', ext: 'pdf'};
+            if (starts([0x50, 0x4B, 0x03, 0x04]) || starts([0x50, 0x4B, 0x05, 0x06])) {
+                // ZIP 家族：OFD 包内必有 OFD.xml，OOXML 包内有 [Content_Types].xml 及 word/xl/ppt 目录
+                if (nameExt === 'ofd' || hasAscii('OFD.xml')) return {mime: 'application/ofd', ext: 'ofd'};
+                if (hasAscii('[Content_Types].xml')) {
+                    if (hasAscii('word/')) return {mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ext: 'docx'};
+                    if (hasAscii('xl/')) return {mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ext: 'xlsx'};
+                    if (hasAscii('ppt/')) return {mime: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', ext: 'pptx'};
+                }
+                return {mime: 'application/zip', ext: 'zip'};
+            }
+            if (asciiAt(0, 'RIFF') && asciiAt(8, 'WEBP')) return {mime: 'image/webp', ext: 'webp'};
+            if (asciiAt(0, 'RIFF') && asciiAt(8, 'WAVE')) return {mime: 'audio/wav', ext: 'wav'};
+            if (asciiAt(0, 'OggS')) return {mime: 'audio/ogg', ext: 'ogg'};
+            if (asciiAt(4, 'ftyp')) return {mime: 'video/mp4', ext: 'mp4'};
+            if (asciiAt(0, 'ID3') || (b[0] === 0xFF && (b[1] & 0xE0) === 0xE0)) return {mime: 'audio/mpeg', ext: 'mp3'};
+
+            const decoder = new TextDecoder();
+            const text = decoder.decode(new Uint8Array(b.subarray(0, Math.min(512, b.length)))).trimStart();
+            if (text.startsWith('<svg')) return {mime: 'image/svg+xml', ext: 'svg'};
+            if (text.startsWith('<?xml') || text.startsWith('<OFD')) return {mime: 'application/xml', ext: 'xml'};
+            if (text.startsWith('{') || text.startsWith('[')) {
+                try { JSON.parse(decoder.decode(b)); return {mime: 'application/json', ext: 'json'}; } catch (e) {}
+            }
+            return null;
+        }
+
         // 文件转换
         document.addEventListener('DOMContentLoaded', () => {
             // --- 文件转 Base64 部分 ---
@@ -1589,6 +1657,7 @@ ${sm3Formats}
                 const file = event.target.files[0];
                 const nameLabel = document.getElementById('fileNameLabel');
                 if (!file) {
+                    lastFileDataUrl = '';
                     base64OutputDiv.textContent = "未选择文件。";
                     if (nameLabel) nameLabel.textContent = '文件名: 未选择文件';
                     return;
@@ -1604,8 +1673,18 @@ ${sm3Formats}
 
                 reader.onload = (e) => {
                     const base64 = e.target.result;
-                    base64OutputDiv.textContent = base64;
-                    // iframe 相关代码已移除
+                    const comma = base64.indexOf(',');
+                    const dataPart = comma > -1 ? base64.slice(comma + 1) : base64;
+                    const declaredMime = comma > -1 ? (base64.slice(5, comma).match(/^([^;]+)/) || [,''])[1].toLowerCase() : '';
+                    let result = base64;
+                    try {
+                        const sniffed = sniffFileType(b64ToBytes(dataPart), file.name);
+                        if (sniffed && (!declaredMime || declaredMime === 'application/octet-stream' || sniffed.ext === 'ofd')) {
+                            result = 'data:' + sniffed.mime + ';base64,' + dataPart;
+                        }
+                    } catch (err) {}
+                    lastFileDataUrl = result;
+                    updateFileBase64Output();
                 };
 
                 reader.onerror = (e) => {
@@ -1677,20 +1756,28 @@ ${sm3Formats}
                     detectedMimeType = mimeMatch[1];
                 }
 
-                let suggestedExtension = '';
-                if (detectedMimeType) {
-                    suggestedExtension = getExtensionFromMime(detectedMimeType);
+                let suggestedExtension = detectedMimeType ? getExtensionFromMime(detectedMimeType) : '';
+                if (!suggestedExtension || detectedMimeType === 'application/octet-stream') {
+                    const commaIndex = base64String.indexOf(',');
+                    const dataPart = base64String.startsWith('data:') && commaIndex > -1
+                        ? base64String.slice(commaIndex + 1) : base64String;
+                    try {
+                        const sniffed = sniffFileType(b64ToBytes(dataPart), '');
+                        if (sniffed && (!suggestedExtension || sniffed.ext === 'ofd')) {
+                            suggestedExtension = sniffed.ext;
+                            detectedMimeType = sniffed.mime;
+                        }
+                    } catch (e) {}
                 }
 
-                // 更新文件名输入框
-                if (suggestedExtension) {
-                    fileNameInput.value = `${defaultFileName}.${suggestedExtension}`;
-                } else {
-                    // 如果无法推断，保留默认文件名，不带扩展名，让用户手动添加
-                    fileNameInput.value = defaultFileName;
+                // 仅在默认文件名（含自动后缀）时更新，不覆盖用户自定义文件名
+                const currentName = fileNameInput.value.trim();
+                if (currentName === defaultFileName || currentName.startsWith(defaultFileName + '.')) {
+                    fileNameInput.value = suggestedExtension
+                        ? `${defaultFileName}.${suggestedExtension}` : defaultFileName;
                 }
             });
-
+            base64Input.dispatchEvent(new Event('input'));
 
             downloadButton.addEventListener('click', () => {
                 downloadError.textContent = ''; // 清空之前的错误信息
@@ -1701,39 +1788,17 @@ ${sm3Formats}
                     downloadError.textContent = '请输入 Base64 编码。';
                     return;
                 }
-                if (!fileName) {
-                    downloadError.textContent = '请输入文件名。';
-                    return;
-                }
 
                 try {
-                    let dataUrlPrefix = '';
                     let base64Data = base64String;
-                    let mimeType = 'application/octet-stream'; // 默认 MIME 类型
+                    let mimeType = '';
 
                     const commaIndex = base64String.indexOf(',');
                     if (commaIndex > -1 && base64String.startsWith('data:')) {
-                        dataUrlPrefix = base64String.substring(0, commaIndex + 1);
                         base64Data = base64String.substring(commaIndex + 1);
-
-                        const mimeMatch = dataUrlPrefix.match(/^data:(.*?);base64,/);
-                        if (mimeMatch && mimeMatch[1]) {
-                            mimeType = mimeMatch[1];
-                        }
+                        const mimeMatch = base64String.substring(0, commaIndex).match(/^data:([^;]+);base64/);
+                        if (mimeMatch && mimeMatch[1]) mimeType = mimeMatch[1].toLowerCase();
                     }
-
-                    // 如果文件名没有扩展名，尝试根据 MIME 类型添加
-                    const fileNameParts = fileName.split('.');
-                    const currentExt = fileNameParts.length > 1 ? fileNameParts[fileNameParts.length - 1] : '';
-                    const suggestedExt = getExtensionFromMime(mimeType);
-
-                    if (!currentExt && suggestedExt) { // 如果用户没有输入扩展名，且我们能推断出
-                        fileName = `${fileName}.${suggestedExt}`;
-                    } else if (currentExt && suggestedExt && currentExt !== suggestedExt) {
-                        // 如果用户输入了扩展名，但与推断的不符，可以提示或强制使用推断的
-                        console.warn(`文件名扩展名 (${currentExt}) 与推断的 MIME 类型 (${mimeType} -> ${suggestedExt}) 不符。`);
-                    }
-
 
                     // 将 Base64 字符串解码为二进制数据
                     const byteCharacters = atob(base64Data);
@@ -1742,6 +1807,37 @@ ${sm3Formats}
                         byteNumbers[i] = byteCharacters.charCodeAt(i);
                     }
                     const byteArray = new Uint8Array(byteNumbers);
+
+                    // 内容嗅探：修正 application/octet-stream，精准识别 OFD / DOCX / XLSX / PPTX 等
+                    const sniffed = sniffFileType(byteArray, '');
+                    if (sniffed && (!mimeType || mimeType === 'application/octet-stream' || sniffed.ext === 'ofd')) {
+                        mimeType = sniffed.mime;
+                    }
+                    if (!mimeType) mimeType = 'application/octet-stream';
+                    const detectedExt = (sniffed && sniffed.ext) || getExtensionFromMime(mimeType) || '';
+
+                    // 文件名补全与后缀校验
+                    if (!fileName) {
+                        fileName = 'downloaded_file' + (detectedExt ? '.' + detectedExt : '');
+                    } else {
+                        const dot = fileName.lastIndexOf('.');
+                        const hasExt = dot > 0 && dot < fileName.length - 1;
+                        if (!hasExt) {
+                            if (detectedExt) fileName = fileName + '.' + detectedExt;
+                        } else if (detectedExt) {
+                            const baseName = fileName.slice(0, dot);
+                            const userExtRaw = fileName.slice(dot + 1);
+                            const normExt = e => ({jpeg: 'jpg', htm: 'html', tif: 'tiff'}[e] || e);
+                            if (normExt(userExtRaw.toLowerCase()) !== normExt(detectedExt.toLowerCase())) {
+                                const keepUserExt = window.confirm(
+                                    `文件名后缀「.${userExtRaw}」与识别到的文件格式（${mimeType}，.${detectedExt}）不匹配。\n` +
+                                    `是否仍使用当前后缀？\n\n确定：保留 .${userExtRaw}；取消：改为 .${detectedExt}`
+                                );
+                                if (!keepUserExt) fileName = baseName + '.' + detectedExt;
+                            }
+                        }
+                    }
+                    fileNameInput.value = fileName;
 
                     // 创建 Blob 对象
                     const blob = new Blob([byteArray], {type: mimeType});
@@ -2078,10 +2174,14 @@ ${sm3Formats}
             copyField('fmt-output', btn);
         }
 
-        function clearBase64Form() {
+        function clearBase64Input() {
             document.getElementById('base64Input').value = '';
-            document.getElementById('fileNameInput').value = 'downloaded_file';
             document.getElementById('downloadError').textContent = '';
+            const nameEl = document.getElementById('fileNameInput');
+            if (nameEl) {
+                const dot = nameEl.value.lastIndexOf('.');
+                if (dot > 0 && dot < nameEl.value.length - 1) nameEl.value = nameEl.value.slice(0, dot);
+            }
         }
 
 document.getElementById('copyright-year').textContent = new Date().getFullYear();

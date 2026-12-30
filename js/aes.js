@@ -15,7 +15,7 @@ class AES {
                 for (const block of blocks) {
                     const ks = await this.ecbBlock(keyBytes, feedback, true);
                     if (mode === 'ECB') {
-                        chunks.push(ks);
+                        chunks.push(await this.ecbBlock(keyBytes, block, true));
                     } else if (mode === 'CFB') {
                         const c = this.xor(block, ks);
                         chunks.push(c);
@@ -109,12 +109,25 @@ class AES {
 
     // 用 AES-CBC 单块 + 零 IV 模拟 AES 单块加/解密
     async ecbBlock(keyBytes, block, encrypt) {
-        const op = encrypt ? 'encrypt' : 'decrypt';
+        const zero = new Uint8Array(16);
+        if (encrypt) {
+            const cryptoKey = await window.crypto.subtle.importKey(
+                'raw', keyBytes, {name: 'AES-CBC'}, false, ['encrypt']
+            );
+            const result = await window.crypto.subtle.encrypt(
+                {name: 'AES-CBC', iv: zero}, cryptoKey, block
+            );
+            return new Uint8Array(result, 0, 16);
+        }
+        // 部分浏览器拒绝单块 AES-CBC 解密：构造合法 PKCS#7 尾块，取前 16 字节即 D(block)
+        const pad = new Uint8Array(16).fill(16);
+        const tail = await this.ecbBlock(keyBytes, this.xor(block, pad), true);
+        const pair = this.concatBytes([block, tail]);
         const cryptoKey = await window.crypto.subtle.importKey(
-            'raw', keyBytes, {name: 'AES-CBC'}, false, [op]
+            'raw', keyBytes, {name: 'AES-CBC'}, false, ['decrypt']
         );
-        const result = await window.crypto.subtle[op](
-            {name: 'AES-CBC', iv: new Uint8Array(16)}, cryptoKey, block
+        const result = await window.crypto.subtle.decrypt(
+            {name: 'AES-CBC', iv: zero}, cryptoKey, pair
         );
         return new Uint8Array(result, 0, 16);
     }

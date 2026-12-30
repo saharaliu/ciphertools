@@ -2,6 +2,107 @@
 
 let selectedFile = null;
 
+        // 演示用默认密钥对（仅用于本地测试，请勿用于生产环境）
+        const DEFAULT_RSA_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5vAtwmbDgxBGJlMOIqyJ
+1EeVmqwW5YuWiMVBGMIyPPwbDbLlCucCU3ZwkFaO0G97oxXkaRfYrfiv8TPi8T4c
+HpgxC+oNSbRkw1FhGqd+M7vpy7brApapKmq354/1+bC2c6DvuEizZMkDP4CtfgT/
+LD3VPJ+NTHEsbCbBbJcbAuXsphXBAzU69AcGjHUAQEeNezQ7mT0szbLu/edFh4ts
++0JWTLKvrdwEvcIiisldEwPhNKSbf1p3QhnV7sHsbosO7ew+19Abb0xHX/WDsa/o
+7hBPE+AFwVzZ20iW8NpBvCZVdZgJeGKvYIbQaDXLxs0fXqFd3QqIB+2noPoBWAgg
+ZQIDAQAB
+-----END PUBLIC KEY-----`;
+
+        const DEFAULT_RSA_PRIVATE_KEY = `-----BEGIN PRIVATE KEY-----
+MIIEvwIBADANBgkqhkiG9w0BAQEFAASCBKkwggSlAgEAAoIBAQDm8C3CZsODEEYm
+Uw4irInUR5WarBbli5aIxUEYwjI8/BsNsuUK5wJTdnCQVo7Qb3ujFeRpF9it+K/x
+M+LxPhwemDEL6g1JtGTDUWEap34zu+nLtusClqkqarfnj/X5sLZzoO+4SLNkyQM/
+gK1+BP8sPdU8n41McSxsJsFslxsC5eymFcEDNTr0BwaMdQBAR417NDuZPSzNsu79
+50WHi2z7QlZMsq+t3AS9wiKKyV0TA+E0pJt/WndCGdXuwexuiw7t7D7X0BtvTEdf
+9YOxr+juEE8T4AXBXNnbSJbw2kG8JlV1mAl4Yq9ghtBoNcvGzR9eoV3dCogH7aeg
++gFYCCBlAgMBAAECggEAQshh8z3UfCpQnvSVueE7Wm/5C2mIlYjwV0zzrj06Wfht
+umBpa+Wx/oDZvGPLmOskTd0e2GVU+7pW5uGiVzEm4JISXOeqQA4ytWjrM9IL5NoK
+miajf3QiJ2oFFKnE8BfyKy33JMuhVRvsHIkRose/IwQejhF1ww1XU09B0C1CWmum
+YMeYGDwzrkzzMvwP8/A3DEwGfreO+Kt7IyB9BplawWEzzKUoSzqVXfoiE9zmma4+
+4KaIJ+NMLvw7Okws3aMMOozUo9wMegH+LlaQZ/kvU3kQlw0nvPY7OFyimcQZ5PXJ
+w3NW30Qlf13W7B0Iy7zy7bzwHsHi/rqDw3hTrJfDAQKBgQD/McMPNjPb4GGgQX68
+2FKQGQUEJa0sOGgCayzqEXAq9FNv2QjZasG7tKG8hHyMEIsBmDe6X8/0e5X/XvZO
+GiYscDdLKYwarAWWOmswsYmDFWQpgG5N205w1BKu8WVpMGbUdZE/SZoqilR30hWI
+mhB0Fk+jRN0qaVMuQFQZGgHQXQKBgQDnqtBcAGKTIQmNoOGxFuhqCI8jbD2U8yp0
+NdpzI607ZfmHRyD2kU0RDT1bySaHcDK7v8v2piPnkSBkCQyu8mHxHKcF024I5MvS
+iJHMKIs6xkvqkoCKDTPMI/UHW4sOq70kzltfDsGJ3kGbIGR91509q70QWJv/fSM/
+YA1xTp6vqQKBgQDPBuC2w4M4uoSYzOlzbI82ZYXDQomFmVEPvUDXt0PnJQVXdJwQ
+PeJjU/vuAxFDU9xhc8qqATakoWojnTd2TxJu9K525ILL1IhHwqbY/v6PAFicrptN
+wD+XmwR5Nk7OEj0p2SL3U8+k+UnjVuSvSEVW2A7NZn2B/aZEnF1da9LS5QKBgQCh
+hFoYirwvUA1VDSHNUedgZe9GByU4QAENXK6dL/aLPyGly1WUEuHkTZLF94xBSVxV
+wfb2VAccX/ZxSE3re1oFvLBGQ46n7LyeYFEmQe4wYCh1twafOW0vmrIvGwfshpgs
+nSLfN26ALNEY0pC9nCIo6R+70cuRaTG18cXthZ7lYQKBgQCfyF91w1xMk3MKxMZH
+wTAhUDz7+UzkahSJUi2QQCTwHMCLOGFZkJDheCRxRTxSUBChgLpDgHTcTmK1c7cj
+SzN8o3GiAgBROG64dOZKxZ9LfSMXkPy2X4Q221LxeSq0s9NIolpkWdPIjAl8YvsF
+aFf7oLVW+EyehZ5axynvBdwImA==
+-----END PRIVATE KEY-----`;
+
+        const DEFAULT_SM2_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoEcz1UBgi0DQgAE9OvPhgBe9znEGbbFXpYKJsjSwSPA
+cf4NjN681OMIBEuBSzQx5NhwMF/ucHtaki9hk/Bv5V1so7PsRYCZWgEqgw==
+-----END PUBLIC KEY-----`;
+
+        const DEFAULT_SM2_PRIVATE_KEY = `-----BEGIN PRIVATE KEY-----
+MIGTAgEAMBMGByqGSM49AgEGCCqBHM9VAYItBHkwdwIBAQQgzcIy+dVe20Sv1pDF
+6RidcOwc2aZ/TclbWpIuBLV/s/GgCgYIKoEcz1UBgi2hRANCAAT068+GAF73OcQZ
+tsVelgomyNLBI8Bx/g2M3rzU4wgES4FLNDHk2HAwX+5we1qSL2GT8G/lXWyjs+xF
+gJlaASqD
+-----END PRIVATE KEY-----`;
+
+        const DEFAULT_KEY_MAP = {
+            'rsa-public-key': DEFAULT_RSA_PUBLIC_KEY,
+            'rsa-private-key': DEFAULT_RSA_PRIVATE_KEY,
+            'rsa-sign-public-key': DEFAULT_RSA_PUBLIC_KEY,
+            'rsa-sign-private-key': DEFAULT_RSA_PRIVATE_KEY,
+            'sm2-public-key': DEFAULT_SM2_PUBLIC_KEY,
+            'sm2-private-key': DEFAULT_SM2_PRIVATE_KEY,
+            'sm2-sign-public-key': DEFAULT_SM2_PUBLIC_KEY,
+            'sm2-sign-private-key': DEFAULT_SM2_PRIVATE_KEY
+        };
+
+        function applyDefaultKeys() {
+            Object.entries(DEFAULT_KEY_MAP).forEach(([id, value]) => {
+                const el = document.getElementById(id);
+                if (el && !el.value.trim()) el.value = value;
+            });
+        }
+
+        function restoreDefaultKeys(scope) {
+            const groups = {
+                rsa: ['rsa-public-key', 'rsa-private-key', 'rsa-sign-public-key', 'rsa-sign-private-key'],
+                sm2: ['sm2-public-key', 'sm2-private-key', 'sm2-sign-public-key', 'sm2-sign-private-key']
+            };
+            const ids = groups[scope] || [];
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = DEFAULT_KEY_MAP[id];
+            });
+        }
+
+        function clearFileField(inputId, infoId, btnId, resultId) {
+            const input = document.getElementById(inputId);
+            if (input) input.value = '';
+            const info = document.getElementById(infoId);
+            if (info) info.textContent = '未选择文件';
+            const btn = document.getElementById(btnId);
+            if (btn) btn.disabled = true;
+            if (resultId) clearFields(resultId + ',' + (resultId === 'md5-file-result' ? 'md5-error' : 'sm3-error'));
+        }
+
+        function clearFileToBase64() {
+            const input = document.getElementById('fileInput');
+            if (input) input.value = '';
+            const label = document.getElementById('fileNameLabel');
+            if (label) label.textContent = '文件名: 未选择文件';
+            const out = document.getElementById('base64Output');
+            if (out) out.textContent = '文件 Base64 编码';
+        }
+
 
         // 标签切换功能
         document.querySelectorAll('.tab').forEach(tab => {
@@ -1984,3 +2085,4 @@ ${sm3Formats}
         }
 
 document.getElementById('copyright-year').textContent = new Date().getFullYear();
+        applyDefaultKeys();

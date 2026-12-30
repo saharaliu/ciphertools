@@ -142,6 +142,35 @@ h1 {
     color: #555;
 }
 
+.field-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+}
+
+.field-head label {
+    margin-bottom: 0;
+}
+
+.field-clear {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+    transition: color 0.2s, background-color 0.2s;
+}
+
+.field-clear:hover {
+    color: var(--danger);
+    background-color: var(--danger-soft);
+}
+
 input,
 textarea,
 select {

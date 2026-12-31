@@ -1,0 +1,229 @@
+================================================================================
+第三方开源组件声明与许可全文 / THIRD-PARTY NOTICES
+================================================================================
+
+项目：国际、国密加密算法工具集合（纯前端、本地离线单页应用）
+说明：本项目所有第三方 JavaScript 均以本地文件方式引入，运行时不请求任何外部网络。
+      各第三方代码的版权与许可归原作者所有，以下列出署名、许可全文及本项目所做的修改。
+      本文件为署名与许可说明文档，不构成法律意见。
+
+--------------------------------------------------------------------------------
+一、组件清单
+--------------------------------------------------------------------------------
+
+1. sm-crypto
+   文件：js/sm2.js、js/sm3.js、js/sm4.js
+   版权：Copyright © 2018 june01（JuneAndGreen，https://github.com/JuneAndGreen/sm-crypto）
+   许可：MIT License（见下文 2.1）
+   出处：https://github.com/JuneAndGreen/sm-crypto
+   版本：sm-crypto 0.5.9（dist/sm2.js、dist/sm3.js、dist/sm4.js 原样本地引入，未修改源码）
+   说明：三个文件均与 npm 0.5.9 官方分发包逐字节一致；
+         其中 sm2.js 内含 jsbn（Tom Wu，见下文 2.2）。
+
+2. jsbn（由 sm-crypto 与 node-forge 内含）
+   版权：Copyright (c) 2003-2005 Tom Wu；Copyright (c) 2005-2009 Tom Wu
+   许可：Tom Wu 原许可（MIT 风格 + 保留版权声明与免责声明条款，见下文 2.2）
+   出处：https://github.com/andyperlitch/jsbn
+   说明：npm 包元数据标注为 MIT，但源码 LICENSE 文件中另含「所有再分发必须
+         完整保留版权与免责声明」条款，本文件按原 LICENSE 全文收录。
+
+3. node-forge 1.3.1
+   文件：js/vendor/forge.min.js
+   版权：Copyright (c) 2010, Digital Bazaar, Inc.
+   许可：BSD-3-Clause OR GPL-2.0；本项目按 New BSD License (3-clause) 使用（见下文 2.3）
+   出处：https://github.com/digitalbazaar/forge
+         许可全文：https://github.com/digitalbazaar/forge/blob/main/LICENSE
+   说明：压缩版构建文件，未修改代码；内含 jsbn 大数运算代码。
+
+4. MD5（Webtoolkit.info / PHP.js / Locutus）
+   文件：js/md5.js
+   版权：原始实现 © Webtoolkit.info；PHP.js / Locutus 移植改进
+         © 2007-2024 Kevin van Zonneveld and Contributors
+   许可：CC BY 2.0 UK（https://creativecommons.org/licenses/by/2.0/uk/）
+         与 Webtoolkit.info 站点许可（https://www.webtoolkit.info/license1/index.html）
+         PHP.js / Locutus 移植部分为 MIT License（见下文 2.4、2.5）
+   出处：https://www.webtoolkit.info/javascript-md5.html
+         https://github.com/locutusjs/locutus
+   本项目修改：删除了文件后半段与页面函数同名的重复 calculateMD5 实现，
+         仅保留 md5(input) 函数。修改说明按 CC BY 2.0 UK 与站点许可一并声明。
+
+5. 本项目自有代码
+   文件：index.html、css/style.css、js/app.js、js/cert.js、js/aes.js、
+         js/rsa.js、js/gmsm-all.js、favicon.ico
+   版权：Copyright (c) 2026 saharaliu
+   许可：MIT License（见根目录 LICENSE 文件）
+   说明：由本项目编写，不属于上述第三方组件；LICENSE 不适用于上述第 1-4 项
+         第三方文件及其内含的 jsbn。
+
+--------------------------------------------------------------------------------
+二、许可全文
+--------------------------------------------------------------------------------
+
+2.1 MIT License — sm-crypto
+--------------------------------------------------------------------------------
+Copyright © 2018 june01
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the “Software”), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+2.2 jsbn License — Tom Wu（全文，取自 jsbn@1.1.0/LICENSE）
+--------------------------------------------------------------------------------
+Licensing
+---------
+
+This software is covered under the following copyright:
+
+/*
+ * Copyright (c) 2003-2005  Tom Wu
+ * All Rights Reserved.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS-IS" AND WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS, IMPLIED OR OTHERWISE, INCLUDING WITHOUT LIMITATION, ANY
+ * WARRANTY OF MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.
+ *
+ * IN NO EVENT SHALL TOM WU BE LIABLE FOR ANY SPECIAL, INCIDENTAL,
+ * INDIRECT OR CONSEQUENTIAL DAMAGES OF ANY KIND, OR ANY DAMAGES WHATSOEVER
+ * RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER OR NOT ADVISED OF
+ * THE POSSIBILITY OF DAMAGE, AND ON ANY THEORY OF LIABILITY, ARISING OUT
+ * OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+ *
+ * In addition, the following condition applies:
+ *
+ * All redistributions must retain an intact copy of this copyright notice
+ * and disclaimer.
+ */
+
+Address all questions regarding this license to:
+
+  Tom Wu
+  tjw@cs.Stanford.EDU
+
+2.3 New BSD License (3-clause) — node-forge 1.3.1
+--------------------------------------------------------------------------------
+New BSD License (3-clause)
+
+Copyright (c) 2010, Digital Bazaar, Inc.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+* Neither the name of Digital Bazaar, Inc. nor the names of its contributors
+  may be used to endorse or promote products derived from this software without
+  specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL DIGITAL BAZAAR BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+注：node-forge 同时提供 GPL-2.0 选项，本项目选择 BSD-3-Clause 许可使用；
+    GPL-2.0 全文见 https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+
+2.4 Webtoolkit.info 站点许可与 CC BY 2.0 UK — MD5 原始实现
+--------------------------------------------------------------------------------
+Webtoolkit.info 站点许可（https://www.webtoolkit.info/license1/index.html）要点：
+
+As long as you leave the copyright notice of the original script, or link back
+to this website, you can use any of the content published on this website free
+of charge for any use: commercial or noncommercial. However, under the license
+(http://creativecommons.org/licenses/by/2.0/uk/) they are released through
+there are limitations to what you may or may not do.
+
+You Can:
+- Use the resources in your personal work, in whole or part.
+- Use the resources in your commercial work, in whole or part.
+- Modify the work to your personal preference.
+- Share the resources with others, under the following terms:
+  - Link to the resource webpage, not the download file.
+  - Use an excerpt from the webpage if necessary (don't copy the full article
+    and display it on your site)
+
+You Can Not:
+- You can NOT sell the resources directly for profit (eg. Selling the items on
+  stock resource websites)
+- You can NOT copy the full webpage and display it on your own website.
+
+CC BY 2.0 UK（Attribution 2.0 England and Wales）要点：
+- 允许复制、修改、改编、翻译、汇编与公开发布（含商业用途）。
+- 必须在所有副本上引用许可（URI 或适合媒介的方式）：
+  https://creativecommons.org/licenses/by/2.0/uk/
+- 必须承认原作者署名权并按媒介适当署名（原始出处：
+  http://www.webtoolkit.info/javascript-md5.html）。
+- 在合理可行范围内保留与许可相关的声明与 URI。
+- 不得附加限制本许可条款的条件，不得施加限制性 DRM，不得再分许可。
+- 许可全文：https://creativecommons.org/licenses/by/2.0/uk/legalcode
+
+2.5 MIT License — PHP.js / Locutus（MD5 移植改进部分）
+--------------------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2007-2024 Kevin van Zonneveld (https://kvz.io) and Contributors
+(https://locutus.io/authors)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+三、分发与合规说明
+--------------------------------------------------------------------------------
+
+- 分发本项目时，请连同本文件（THIRD-PARTY-NOTICES.txt）与自有代码许可
+  （LICENSE）一并分发，并保留 index.html 页脚的开源声明及内嵌的完整许可全文。
+- 上述第三方源码文件为上游压缩构建，文件内不含原始版权注释；完整版权与许可
+  文本同时随本文件与 index.html 页脚内嵌提供，即使只部署 index.html + css/ + js/
+  也随页面附带了全部版权与许可声明，满足 MIT / BSD-3-Clause / Tom Wu 许可要求。
+- 本项目仅对 js/md5.js 做过删减重复实现的修改，其余第三方文件未做代码改动。
+- 页面页脚为简版摘要，可展开查看内嵌全文，或点击链接打开本文件。

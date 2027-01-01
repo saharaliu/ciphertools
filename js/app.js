@@ -3076,3 +3076,17 @@ gJlaASqD
                 I18N.applyToDom('en');
             }
         });
+
+        // ===== PWA：注册 Service Worker（离线缓存，仅 HTTPS / localhost 环境生效） =====
+        if ('serviceWorker' in navigator &&
+            (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(() => {});
+            });
+        }
+
+        console.log(
+            '%cciphertools%c 国际、国密在线加密算法工具集合 · 纯本地离线 · MIT',
+            'color:#3498db;font-weight:600;font-size:14px',
+            'color:#7f8c8d;font-size:12px'
+        );

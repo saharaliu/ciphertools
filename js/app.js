@@ -1070,13 +1070,23 @@ gJlaASqD
         function aesModeChange() {
             const mode = document.getElementById('aes-mode').value;
             const wrap = document.getElementById('aes-iv-wrap');
-            if (wrap) wrap.hidden = mode === 'ECB';
+            const hint = document.getElementById('aes-mode-hint');
+            const ecb = mode === 'ECB';
+            if (wrap) wrap.hidden = ecb;
+            if (hint) hint.textContent = ecb
+                ? 'ECB 模式不使用 IV，已隐藏 IV 输入框'
+                : mode + ' 模式需要 16 字节 IV（UTF-8 文本），可点击「生成 IV」';
         }
 
         function sm4ModeChange() {
             const mode = document.getElementById('sm4-mode').value;
             const wrap = document.getElementById('sm4-iv-wrap');
-            if (wrap) wrap.hidden = mode === 'ecb';
+            const hint = document.getElementById('sm4-mode-hint');
+            const ecb = mode === 'ecb';
+            if (wrap) wrap.hidden = ecb;
+            if (hint) hint.textContent = ecb
+                ? 'ECB 模式不使用 IV，已隐藏 IV 输入框'
+                : 'CBC 模式需要 32 位 hex IV，可点击「生成 IV」';
         }
 
         function rsaUpdateCryptLimit() {
@@ -1654,6 +1664,36 @@ gJlaASqD
             showInlineError('hmac-error', '');
         }
 
+        // 按各输入框既有解析规则，固定格式生成安全随机密钥 / IV（silent 用于页面初始化静默填充）
+        function generateHmacKey(silent) {
+            const key = randomHex(32); // 64 位 hex = 32 字节，满足 RFC 2104 密钥长度 ≥ 摘要长度
+            document.getElementById('hmac-key').value = key;
+            if (silent !== true) setStatus('hmac-result', '已生成 32 字节 HMAC 密钥（64 位 hex）', 'success');
+        }
+
+        function generateAesKey(silent) {
+            // AES 密钥按 UTF-8 文本字节解析，故使用可打印 ASCII 字符
+            document.getElementById('aes-key').value = randomAlnum(32); // 32 字节 -> AES-256
+            if (silent !== true) setStatus('aes-result', '已生成 AES-256 密钥（32 字节）', 'success');
+        }
+
+        function generateAesIv(silent) {
+            document.getElementById('aes-iv').value = randomAlnum(16); // 16 字节 -> 一个分组
+            if (silent !== true) setStatus('aes-result', '已生成 AES IV（16 字节）', 'success');
+        }
+
+        function generateSm4Key(silent) {
+            // SM4 密钥按 32 位 hex 解析
+            document.getElementById('sm4-key').value = randomHex(16);
+            if (silent !== true) setStatus('sm4-result', '已生成 SM4 密钥（32 位 hex）', 'success');
+        }
+
+        function generateSm4Iv(silent) {
+            // SM4 IV 按 32 位 hex 解析
+            document.getElementById('sm4-iv').value = randomHex(16);
+            if (silent !== true) setStatus('sm4-result', '已生成 SM4 IV（32 位 hex）', 'success');
+        }
+
         function calculateHMAC() {
             const alg = document.getElementById('hmac-alg').value;
             const meta = HMAC_ALG_META[alg] || HMAC_ALG_META.sha256;
@@ -2151,12 +2191,34 @@ gJlaASqD
             base64: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
         };
 
-        // UUID 生成函数
+        // 统一安全随机源：crypto.getRandomValues + 拒绝采样（无模偏差）
+        function randomFromChars(chars, len) {
+            const max = Math.floor(256 / chars.length) * chars.length;
+            let out = '';
+            while (out.length < len) {
+                const bytes = PKI.util.randomBytes(len - out.length);
+                for (let i = 0; i < bytes.length && out.length < len; i++) {
+                    if (bytes[i] < max) out += chars.charAt(bytes[i] % chars.length);
+                }
+            }
+            return out;
+        }
+
+        function randomAlnum(len) {
+            return randomFromChars(kgChars.alphanumeric, len);
+        }
+
+        function randomHex(byteCount) {
+            return PKI.util.bytesToHex(PKI.util.randomBytes(byteCount), false);
+        }
+
+        // UUID v4 生成函数（RFC 4122）
         function kgGenerateUUID() {
-            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
-                var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
-                return v.toString(16);
-            });
+            const b = PKI.util.randomBytes(16);
+            b[6] = (b[6] & 0x0f) | 0x40;
+            b[8] = (b[8] & 0x3f) | 0x80;
+            const h = PKI.util.bytesToHex(b, false);
+            return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
         }
 
         // 核心生成逻辑
@@ -2177,10 +2239,7 @@ gJlaASqD
             if (type === 'uuid') {
                 result = kgGenerateUUID();
             } else {
-                const chars = kgChars[type];
-                for (let i = 0; i < len; i++) {
-                    result += chars.charAt(Math.floor(Math.random() * chars.length));
-                }
+                result = randomFromChars(kgChars[type], len);
             }
 
             outputEl.textContent = result;
@@ -2548,3 +2607,8 @@ document.getElementById('copyright-year').textContent = new Date().getFullYear()
         sigFmtAlgChange();
         rsaUpdateCryptLimit();
         fmtSwitchType();
+        generateAesKey(true);
+        generateAesIv(true);
+        generateSm4Key(true);
+        generateSm4Iv(true);
+        generateHmacKey(true);

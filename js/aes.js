@@ -9,7 +9,9 @@ class AES {
             let out;
 
             if (mode === 'ECB' || mode === 'CFB' || mode === 'OFB') {
-                const blocks = this.splitBlocks(this.pkcs7Pad(data));
+                // ECB 分组模式需 PKCS#7 填充；CFB/OFB 为流模式，不填充，密文长度等于明文长度
+                const input = mode === 'ECB' ? this.pkcs7Pad(data) : data;
+                const blocks = this.splitBlocks(input, mode !== 'ECB');
                 const chunks = [];
                 let feedback = iv;
                 for (const block of blocks) {
@@ -51,7 +53,8 @@ class AES {
             let data;
 
             if (mode === 'ECB' || mode === 'CFB' || mode === 'OFB') {
-                const blocks = this.splitBlocks(new Uint8Array(this.base64ToArrayBuffer(ciphertext)));
+                const cipherBytes = new Uint8Array(this.base64ToArrayBuffer(ciphertext));
+                const blocks = this.splitBlocks(cipherBytes, mode !== 'ECB');
                 const chunks = [];
                 let feedback = iv;
                 for (const block of blocks) {
@@ -66,7 +69,8 @@ class AES {
                         feedback = ks;
                     }
                 }
-                data = this.pkcs7Unpad(this.concatBytes(chunks));
+                const joined = this.concatBytes(chunks);
+                data = mode === 'ECB' ? this.pkcs7Unpad(joined) : joined;
             } else {
                 let cipher;
                 try {
@@ -149,8 +153,8 @@ class AES {
         return data.slice(0, data.length - padLen);
     }
 
-    splitBlocks(data) {
-        if (data.length % 16 !== 0) throw new Error('密文长度不是 16 字节的整数倍');
+    splitBlocks(data, allowPartial) {
+        if (!allowPartial && data.length % 16 !== 0) throw new Error('密文长度不是 16 字节的整数倍');
         const blocks = [];
         for (let i = 0; i < data.length; i += 16) blocks.push(data.subarray(i, i + 16));
         return blocks;

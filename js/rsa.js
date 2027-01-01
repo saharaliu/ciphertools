@@ -117,20 +117,22 @@ class RSA {
         return candidate;
     }
     
-    // 生成指定范围内的随机大整数
+    // 生成指定范围内的随机大整数（使用 crypto.getRandomValues 安全随机源）
     randomBigInt(min, max) {
         const range = max - min;
-        const bits = this.bitLength(range);
+        const byteCount = Math.ceil(this.bitLength(range) / 8);
         let result;
-        
+
         do {
+            const bytes = new Uint8Array(byteCount);
+            crypto.getRandomValues(bytes);
             result = 0n;
-            for (let i = 0; i < bits; i++) {
-                result = (result << 1n) | BigInt(Math.floor(Math.random() * 2));
+            for (let i = 0; i < bytes.length; i++) {
+                result = (result << 8n) | BigInt(bytes[i]);
             }
             result = min + (result % (range + 1n));
         } while (result < min || result > max);
-        
+
         return result;
     }
     

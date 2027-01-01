@@ -306,7 +306,7 @@
                     <textarea id="sm2-ciphertext" rows="3" placeholder="加密后在此显示；解密时在此粘贴密文"></textarea>
                 </div>
                 <details>
-                    <summary>sm-crypto 原生格式</summary>
+                    <summary>SM2 原生格式（Hex）</summary>
                     <div class="field">
                         <label for="sm2-ciphertext-native">原生密文</label>
                         <textarea id="sm2-ciphertext-native" rows="3" readonly></textarea>
@@ -330,8 +330,8 @@
             <section class="algorithm-card">
                 <h3 class="algorithm-title">RSA签名/验签</h3>
                 <div class="field">
-                    <div class="field-head"><label for="rsa-sign-msg">待签名消息</label><button type="button" class="field-clear" onclick="clearFields('rsa-sign-msg')">清除</button></div>
-                    <textarea id="rsa-sign-msg" placeholder="请输入要签名的消息">这是一段RSA签名测试消息</textarea>
+                    <div class="field-head"><label for="rsa-sign-msg">签名原文</label><button type="button" class="field-clear" onclick="clearFields('rsa-sign-msg')">清除</button></div>
+                    <textarea id="rsa-sign-msg" placeholder="请输入签名原文">这是一段RSA签名测试消息</textarea>
                 </div>
                 <div class="field">
                     <label for="rsa-sign-key-source">密钥来源</label>
@@ -373,8 +373,8 @@
             <section class="algorithm-card">
                 <h3 class="algorithm-title">SM2签名/验签</h3>
                 <div class="field">
-                    <div class="field-head"><label for="sm2-sign-msg">待签名消息</label><button type="button" class="field-clear" onclick="clearFields('sm2-sign-msg')">清除</button></div>
-                    <textarea id="sm2-sign-msg" placeholder="请输入要签名的消息">这是一段SM2签名测试消息</textarea>
+                    <div class="field-head"><label for="sm2-sign-msg">签名原文</label><button type="button" class="field-clear" onclick="clearFields('sm2-sign-msg')">清除</button></div>
+                    <textarea id="sm2-sign-msg" placeholder="请输入签名原文">这是一段SM2签名测试消息</textarea>
                 </div>
                 <div class="field">
                     <label for="sm2-sign-key-source">密钥来源</label>
@@ -417,66 +417,81 @@
 
     <!-- 摘要算法 -->
     <div id="hash" class="tab-content">
-        <div class="info"><p>文本摘要与文件摘要各自独立输出，互不覆盖。</p></div>
+        <div class="info"><p>支持 SHA-256 / SHA-512 / MD5 / SM3 文本与文件摘要，以及基于 SHA-256 / SM3 的 HMAC 计算；文本与文件结果各自独立输出，互不覆盖。</p></div>
         <div class="container">
             <section class="algorithm-card">
-                <h3 class="algorithm-title">MD5</h3>
+                <h3 class="algorithm-title">摘要算法</h3>
                 <div class="field">
-                    <div class="field-head"><label for="md5-data">原始数据</label><button type="button" class="field-clear" onclick="clearFields('md5-data')">清除</button></div>
-                    <textarea id="md5-data" placeholder="请输入要计算 MD5 的文本">这是一段需要哈希的数据</textarea>
+                    <label for="hash-alg">文本摘要算法</label>
+                    <select id="hash-alg" onchange="hashSwitchAlg()">
+                        <option value="sha256" selected>SHA-256</option>
+                        <option value="sha512">SHA-512</option>
+                        <option value="md5">MD5</option>
+                        <option value="sm3">SM3</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <div class="field-head"><label for="hash-data">原始数据</label><button type="button" class="field-clear" onclick="clearFields('hash-data')">清除</button></div>
+                    <textarea id="hash-data" placeholder="请输入要计算 SHA-256 的文本">这是一段需要哈希的数据</textarea>
                 </div>
                 <div class="action-row">
-                    <button class="btn btn-primary" onclick="calculateMD5()">计算MD5</button>
-                    <button class="btn btn-ghost btn-sm" onclick="copyField('md5-result', this)">复制结果</button>
-                    <button class="btn btn-ghost btn-sm" onclick="clearFields('md5-data,md5-result,md5-error')">清空</button>
+                    <button class="btn btn-primary" id="hash-btn" onclick="calculateHash()">计算 SHA-256</button>
+                    <button class="btn btn-ghost btn-sm" onclick="copyField('hash-result', this)">复制结果</button>
+                    <button class="btn btn-ghost btn-sm" onclick="clearFields('hash-data,hash-result,hash-file-result,hash-error')">清空</button>
                 </div>
-                <div class="error-text" id="md5-error" hidden></div>
-                <div class="result" id="md5-result">文本 MD5 结果</div>
+                <div class="error-text" id="hash-error" hidden></div>
+                <div class="result" id="hash-result">文本 SHA-256 结果</div>
 
                 <hr class="divider">
                 <div class="field">
-                    <div class="field-head"><label for="md5-file">文件 MD5</label><button type="button" class="field-clear" onclick="clearFileField('md5-file','md5-file-info','md5-calc-btn','md5-file-result')">清除</button></div>
+                    <label for="hash-file-alg">文件摘要算法</label>
+                    <select id="hash-file-alg" onchange="hashFileSwitchAlg()">
+                        <option value="sha256" selected>SHA-256</option>
+                        <option value="sha512">SHA-512</option>
+                        <option value="md5">MD5</option>
+                        <option value="sm3">SM3</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <div class="field-head"><label for="hash-file">文件摘要</label><button type="button" class="field-clear" onclick="clearFileField('hash-file','hash-file-info','hash-file-btn','hash-file-result')">清除</button></div>
                     <div class="file-picker">
-                        <input type="file" id="md5-file" onchange="handleFileSelect(this)">
-                        <span class="file-name" id="md5-file-info">未选择文件</span>
+                        <input type="file" id="hash-file" onchange="handleHashFileSelect(this)">
+                        <span class="file-name" id="hash-file-info">未选择文件</span>
                     </div>
                 </div>
                 <div class="action-row">
-                    <button class="btn btn-secondary" onclick="calculateMD5File()" id="md5-calc-btn" disabled>计算文件MD5</button>
-                    <button class="btn btn-ghost btn-sm" onclick="copyField('md5-file-result', this)">复制结果</button>
-                    <button class="btn btn-ghost btn-sm" onclick="clearFileField('md5-file','md5-file-info','md5-calc-btn','md5-file-result')">清空</button>
+                    <button class="btn btn-secondary" onclick="calculateHashFile()" id="hash-file-btn" disabled>计算文件 SHA-256</button>
+                    <button class="btn btn-ghost btn-sm" onclick="copyField('hash-file-result', this)">复制结果</button>
+                    <button class="btn btn-ghost btn-sm" onclick="clearFileField('hash-file','hash-file-info','hash-file-btn','hash-file-result')">清空</button>
                 </div>
-                <div class="result" id="md5-file-result">文件 MD5 结果</div>
+                <div class="result" id="hash-file-result">文件 SHA-256 结果</div>
             </section>
 
             <section class="algorithm-card">
-                <h3 class="algorithm-title">SM3</h3>
+                <h3 class="algorithm-title">HMAC</h3>
+                <p class="hint">基于哈希的消息认证码，使用密钥与原始数据计算 HMAC-SHA256 / HMAC-SM3。</p>
                 <div class="field">
-                    <div class="field-head"><label for="sm3-data">原始数据</label><button type="button" class="field-clear" onclick="clearFields('sm3-data')">清除</button></div>
-                    <textarea id="sm3-data" placeholder="请输入要计算 SM3 的文本">这是一段需要哈希的数据</textarea>
+                    <label for="hmac-alg">算法类型</label>
+                    <select id="hmac-alg" onchange="hmacSwitchAlg()">
+                        <option value="sha256" selected>HMAC-SHA256</option>
+                        <option value="sm3">HMAC-SM3</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <div class="field-head"><label for="hmac-key">密钥</label><button type="button" class="field-clear" onclick="clearFields('hmac-key')">清除</button></div>
+                    <input type="text" id="hmac-key" placeholder="请输入 HMAC 密钥" value="demo-hmac-key">
+                </div>
+                <div class="field">
+                    <div class="field-head"><label for="hmac-data">原始数据</label><button type="button" class="field-clear" onclick="clearFields('hmac-data')">清除</button></div>
+                    <textarea id="hmac-data" placeholder="请输入要计算 HMAC 的文本">这是一段需要 HMAC 的数据</textarea>
                 </div>
                 <div class="action-row">
-                    <button class="btn btn-primary" onclick="calculateSM3()">计算SM3</button>
-                    <button class="btn btn-ghost btn-sm" onclick="copyField('sm3-result', this)">复制结果</button>
-                    <button class="btn btn-ghost btn-sm" onclick="clearFields('sm3-data,sm3-result,sm3-error')">清空</button>
+                    <button class="btn btn-primary" id="hmac-btn" onclick="calculateHMAC()">计算 HMAC-SHA256</button>
+                    <button class="btn btn-ghost btn-sm" onclick="copyField('hmac-result', this)">复制结果</button>
+                    <button class="btn btn-ghost btn-sm" onclick="clearFields('hmac-key,hmac-data,hmac-result,hmac-error')">清空</button>
                 </div>
-                <div class="error-text" id="sm3-error" hidden></div>
-                <div class="result" id="sm3-result">文本 SM3 结果</div>
-
-                <hr class="divider">
-                <div class="field">
-                    <div class="field-head"><label for="sm3-file-input">文件 SM3</label><button type="button" class="field-clear" onclick="clearFileField('sm3-file-input','sm3-file-name','sm3-calc-btn','sm3-file-result')">清除</button></div>
-                    <div class="file-picker">
-                        <input type="file" id="sm3-file-input" onchange="handleSM3FileSelect(this)">
-                        <span class="file-name" id="sm3-file-name">未选择文件</span>
-                    </div>
-                </div>
-                <div class="action-row">
-                    <button class="btn btn-secondary" onclick="calculateSM3File()" id="sm3-calc-btn" disabled>计算文件SM3</button>
-                    <button class="btn btn-ghost btn-sm" onclick="copyField('sm3-file-result', this)">复制结果</button>
-                    <button class="btn btn-ghost btn-sm" onclick="clearFileField('sm3-file-input','sm3-file-name','sm3-calc-btn','sm3-file-result')">清空</button>
-                </div>
-                <div class="result" id="sm3-file-result">文件 SM3 结果</div>
+                <div class="error-text" id="hmac-error" hidden></div>
+                <div class="result" id="hmac-result">HMAC-SHA256 结果</div>
             </section>
         </div>
     </div>
@@ -495,23 +510,23 @@
                     </select>
                 </div>
                 <div class="field">
-                    <div class="field-head"><label for="conv-data">原始数据</label><button type="button" class="field-clear" onclick="clearFields('conv-data')">清除</button></div>
-                    <textarea id="conv-data" placeholder="请输入要编码的数据">这是一段需要编码的数据</textarea>
+                    <div class="field-head"><label for="conv-plain">明文输入输出</label><button type="button" class="field-clear" onclick="clearFields('conv-plain')">清除</button></div>
+                    <textarea id="conv-plain" placeholder="请输入要编码的明文">这是一段需要编码的数据</textarea>
                 </div>
                 <div class="action-row">
                     <button class="btn btn-primary" id="conv-btn-encode" onclick="doConvEncode()">Base64编码</button>
                     <button class="btn btn-primary" id="conv-btn-decode" onclick="doConvDecode()">Base64解码</button>
                 </div>
-                <div class="error-text" id="conv-error" hidden></div>
                 <div class="field">
-                    <label for="conv-result">处理结果</label>
-                    <textarea id="conv-result" rows="3" placeholder="处理结果..." readonly></textarea>
+                    <div class="field-head"><label for="conv-cipher">密文输出输入</label><button type="button" class="field-clear" onclick="clearFields('conv-cipher')">清除</button></div>
+                    <textarea id="conv-cipher" rows="3" placeholder="请输入要解码的密文（Base64 / Hex），编码结果也会显示在这里"></textarea>
                 </div>
                 <div class="action-row">
-                    <button class="btn btn-secondary btn-sm" onclick="fillResultToInput('conv-result', 'conv-data')">结果回填到输入</button>
-                    <button class="btn btn-ghost btn-sm" onclick="copyField('conv-result', this)">复制结果</button>
-                    <button class="btn btn-ghost btn-sm" onclick="clearFields('conv-data,conv-result,conv-error')">清空</button>
+                    <button class="btn btn-ghost btn-sm" onclick="copyField('conv-plain', this)">复制明文</button>
+                    <button class="btn btn-ghost btn-sm" onclick="copyField('conv-cipher', this)">复制密文</button>
+                    <button class="btn btn-ghost btn-sm" onclick="clearFields('conv-plain,conv-cipher')">清空</button>
                 </div>
+                <div class="result" id="conv-status">等待编码 / 解码...</div>
             </section>
 
             <section class="algorithm-card">
@@ -663,8 +678,9 @@
                 <div class="field">
                     <label for="m-v-alg">算法类型</label>
                     <select id="m-v-alg">
-                        <option value="auto">RSA（自动识别）</option>
-                        <option value="sm2" disabled>SM2 国密证书（待开放）</option>
+                        <option value="auto" selected>自动识别（RSA / SM2）</option>
+                        <option value="rsa">RSA 国际证书</option>
+                        <option value="sm2">SM2 国密证书</option>
                     </select>
                 </div>
                 <div class="field">
@@ -673,7 +689,7 @@
                     <div class="action-row"><button type="button" class="btn btn-ghost btn-sm" onclick="certPickFile('m-v-cert-file')">选择证书文件</button><input type="file" id="m-v-cert-file" class="visually-hidden" onchange="certReadFile(this,'m-v-cert')"></div>
                 </div>
                 <div class="field">
-                    <div class="field-head"><label for="m-v-key">私钥（PKCS#1 / PKCS#8）</label><button type="button" class="field-clear" onclick="clearFields('m-v-key,m-v-error,m-v-result,m-v-extra')">清除</button></div>
+                    <div class="field-head"><label for="m-v-key">私钥（RSA / SM2，PKCS#1 / PKCS#8 / EC PEM）</label><button type="button" class="field-clear" onclick="clearFields('m-v-key,m-v-error,m-v-result,m-v-extra')">清除</button></div>
                     <textarea id="m-v-key" rows="3" placeholder="-----BEGIN PRIVATE KEY-----&#10;...&#10;-----END PRIVATE KEY-----"></textarea>
                     <div class="action-row"><button type="button" class="btn btn-ghost btn-sm" onclick="certPickFile('m-v-key-file')">选择私钥文件</button><input type="file" id="m-v-key-file" class="visually-hidden" onchange="certReadFile(this,'m-v-key')"></div>
                 </div>
@@ -709,9 +725,9 @@
                             <option value="csr-pem">CSR PEM</option>
                             <option value="csr-der">CSR DER（Base64 / Hex）</option>
                             <option value="pub-pem">公钥 PEM（SPKI / PKCS#1）</option>
-                            <option value="priv-pem">私钥 PEM（PKCS#1 / PKCS#8）</option>
+                            <option value="priv-pem">私钥 PEM（PKCS#1 / PKCS#8 / EC）</option>
+                            <option value="auto">证书 / CSR（自动识别，RSA / SM2）</option>
                             <option value="pfx" disabled>PKCS#12 / PFX（待开放）</option>
-                            <option value="sm2" disabled>SM2 证书 / CSR（待开放）</option>
                         </select>
                     </div>
                     <div class="field">
@@ -770,18 +786,18 @@
                         <label for="m-g-src">密钥来源</label>
                         <select id="m-g-src" onchange="certGenSrcChange()">
                             <option value="new">本页新建密钥对</option>
-                            <option value="reuse">复用「密钥对生成」的 RSA 密钥</option>
+                            <option value="reuse">复用「密钥对生成」的密钥对</option>
                             <option value="paste">粘贴已有私钥</option>
                         </select>
                     </div>
                 </div>
                 <div class="field" id="m-g-reuse-wrap" hidden>
-                    <label for="m-g-reuse-key">选择已生成的 RSA 密钥</label>
+                    <label for="m-g-reuse-key">选择已生成的密钥</label>
                     <select id="m-g-reuse-key"></select>
                 </div>
                 <div id="m-g-paste-wrap" hidden>
                     <div class="field">
-                        <div class="field-head"><label for="m-g-priv">已有私钥（PKCS#1 / PKCS#8 PEM）</label><button type="button" class="field-clear" onclick="clearFields('m-g-priv')">清除</button></div>
+                        <div class="field-head"><label for="m-g-priv">已有私钥（RSA / SM2，PKCS#1 / PKCS#8 PEM）</label><button type="button" class="field-clear" onclick="clearFields('m-g-priv')">清除</button></div>
                         <textarea id="m-g-priv" rows="3" placeholder="-----BEGIN PRIVATE KEY-----&#10;...&#10;-----END PRIVATE KEY-----"></textarea>
                         <div class="action-row"><button type="button" class="btn btn-ghost btn-sm" onclick="certPickFile('m-g-priv-file')">选择私钥文件</button><input type="file" id="m-g-priv-file" class="visually-hidden" onchange="certReadFile(this,'m-g-priv')"></div>
                     </div>
@@ -793,11 +809,11 @@
                 <div class="cert-grid-2">
                     <div class="field" id="m-g-key-wrap">
                         <label for="m-g-key">密钥类型与签名算法</label>
-                        <select id="m-g-key">
+                        <select id="m-g-key" onchange="certGenKeyChange()">
                             <option value="rsa2048">RSA 2048 · SHA-256</option>
                             <option value="rsa4096">RSA 4096 · SHA-256</option>
+                            <option value="sm2">SM2 · SM3</option>
                             <option value="ecdsa" disabled>ECDSA P-256 · SHA-256（待开放）</option>
-                            <option value="sm2" disabled>SM2 · SM3（待开放）</option>
                         </select>
                     </div>
                     <div class="field" id="m-g-tpl-wrap">
@@ -917,8 +933,8 @@
                         <label for="m-s-src">叶子来源</label>
                         <select id="m-s-src" onchange="certIssueSrcChange()">
                             <option value="csr">粘贴 CSR</option>
-                            <option value="inline">页内填写 Subject / SAN 并生成密钥</option>
-                            <option value="sm2csr" disabled>SM2 CSR（待开放）</option>
+                            <option value="inline">页内填写 Subject / SAN 并生成 RSA 密钥</option>
+                            <option value="sm2csr">页内填写 Subject / SAN 并生成 SM2 密钥</option>
                         </select>
                     </div>
                     <div class="field">
@@ -1007,249 +1023,7 @@
     </div>
 
     <footer class="site-footer">
-        <div>Copyright © <span id="copyright-year">2026</span> saharaliu. 本项目自有代码以 <a href="LICENSE" target="_blank" rel="noopener">MIT License</a> 开源；第三方组件按各自许可使用（见下方声明与 <a href="THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">THIRD-PARTY-NOTICES.txt</a>）。</div>
-        <details class="third-party-notices">
-            <summary>第三方开源组件声明（均本地引入，运行不依赖外部网络）</summary>
-            <ul>
-                <li><strong>sm-crypto</strong>（<code>js/sm2.js</code>、<code>js/sm3.js</code>、<code>js/sm4.js</code>）— Copyright © 2018 june01（JuneAndGreen），MIT License，<a href="https://github.com/JuneAndGreen/sm-crypto" target="_blank" rel="noopener">项目主页</a>；其中 <code>sm2.js</code> 内含 jsbn（© Tom Wu，MIT 风格许可并附「保留版权与免责声明」条款）。</li>
-                <li><strong>node-forge 1.3.1</strong>（<code>js/vendor/forge.min.js</code>）— © 2010 Digital Bazaar, Inc.，BSD-3-Clause OR GPL-2.0（本项目按 BSD-3-Clause 使用），<a href="https://github.com/digitalbazaar/forge" target="_blank" rel="noopener">项目主页</a> · <a href="https://github.com/digitalbazaar/forge/blob/main/LICENSE" target="_blank" rel="noopener">许可全文</a>；内含 jsbn（© Tom Wu，同上）。</li>
-                <li><strong>MD5（Webtoolkit.info / PHP.js）</strong>（<code>js/md5.js</code>）— 原始实现 © Webtoolkit.info（<a href="http://www.webtoolkit.info/javascript-md5.html" target="_blank" rel="noopener">原始出处</a> · <a href="https://creativecommons.org/licenses/by/2.0/uk/" target="_blank" rel="noopener">CC BY 2.0 UK</a>；本项目删减了重复的 <code>calculateMD5</code> 实现），经 PHP.js / Locutus 移植改进（MIT，© 2007-2024 Kevin van Zonneveld 等，<a href="https://github.com/locutusjs/locutus" target="_blank" rel="noopener">项目主页</a>）。</li>
-            </ul>
-            <p class="notice-note">其余脚本（<code>app.js</code>、<code>cert.js</code>、<code>aes.js</code>、<code>rsa.js</code>、<code>gmsm-all.js</code>）为本项目自研实现。各第三方代码的版权与许可归原作者所有，完整许可全文与修改说明见 <a href="THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">THIRD-PARTY-NOTICES.txt</a>，亦随本页内嵌如下。</p>
-            <details class="license-details">
-                <summary>展开完整第三方许可全文与修改说明</summary>
-                <pre class="license-fulltext">================================================================================
-第三方开源组件声明与许可全文 / THIRD-PARTY NOTICES
-================================================================================
-
-项目：国际、国密加密算法工具集合（纯前端、本地离线单页应用）
-说明：本项目所有第三方 JavaScript 均以本地文件方式引入，运行时不请求任何外部网络。
-      各第三方代码的版权与许可归原作者所有，以下列出署名、许可全文及本项目所做的修改。
-      本文件为署名与许可说明文档，不构成法律意见。
-
---------------------------------------------------------------------------------
-一、组件清单
---------------------------------------------------------------------------------
-
-1. sm-crypto
-   文件：js/sm2.js、js/sm3.js、js/sm4.js
-   版权：Copyright © 2018 june01（JuneAndGreen，https://github.com/JuneAndGreen/sm-crypto）
-   许可：MIT License（见下文 2.1）
-   出处：https://github.com/JuneAndGreen/sm-crypto
-   版本：sm-crypto 0.5.9（dist/sm2.js、dist/sm3.js、dist/sm4.js 原样本地引入，未修改源码）
-   说明：三个文件均与 npm 0.5.9 官方分发包逐字节一致；
-         其中 sm2.js 内含 jsbn（Tom Wu，见下文 2.2）。
-
-2. jsbn（由 sm-crypto 与 node-forge 内含）
-   版权：Copyright (c) 2003-2005 Tom Wu；Copyright (c) 2005-2009 Tom Wu
-   许可：Tom Wu 原许可（MIT 风格 + 保留版权声明与免责声明条款，见下文 2.2）
-   出处：https://github.com/andyperlitch/jsbn
-   说明：npm 包元数据标注为 MIT，但源码 LICENSE 文件中另含「所有再分发必须
-         完整保留版权与免责声明」条款，本文件按原 LICENSE 全文收录。
-
-3. node-forge 1.3.1
-   文件：js/vendor/forge.min.js
-   版权：Copyright (c) 2010, Digital Bazaar, Inc.
-   许可：BSD-3-Clause OR GPL-2.0；本项目按 New BSD License (3-clause) 使用（见下文 2.3）
-   出处：https://github.com/digitalbazaar/forge
-         许可全文：https://github.com/digitalbazaar/forge/blob/main/LICENSE
-   说明：压缩版构建文件，未修改代码；内含 jsbn 大数运算代码。
-
-4. MD5（Webtoolkit.info / PHP.js / Locutus）
-   文件：js/md5.js
-   版权：原始实现 © Webtoolkit.info；PHP.js / Locutus 移植改进
-         © 2007-2024 Kevin van Zonneveld and Contributors
-   许可：CC BY 2.0 UK（https://creativecommons.org/licenses/by/2.0/uk/）
-         与 Webtoolkit.info 站点许可（https://www.webtoolkit.info/license1/index.html）
-         PHP.js / Locutus 移植部分为 MIT License（见下文 2.4、2.5）
-   出处：https://www.webtoolkit.info/javascript-md5.html
-         https://github.com/locutusjs/locutus
-   本项目修改：删除了文件后半段与页面函数同名的重复 calculateMD5 实现，
-         仅保留 md5(input) 函数。修改说明按 CC BY 2.0 UK 与站点许可一并声明。
-
-5. 本项目自有代码
-   文件：index.html、css/style.css、js/app.js、js/cert.js、js/aes.js、
-         js/rsa.js、js/gmsm-all.js、favicon.ico
-   版权：Copyright (c) 2026 saharaliu
-   许可：MIT License（见根目录 LICENSE 文件）
-   说明：由本项目编写，不属于上述第三方组件；LICENSE 不适用于上述第 1-4 项
-         第三方文件及其内含的 jsbn。
-
---------------------------------------------------------------------------------
-二、许可全文
---------------------------------------------------------------------------------
-
-2.1 MIT License — sm-crypto
---------------------------------------------------------------------------------
-Copyright © 2018 june01
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of
-this software and associated documentation files (the “Software”), to deal in
-the Software without restriction, including without limitation the rights to
-use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
-of the Software, and to permit persons to whom the Software is furnished to do
-so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-2.2 jsbn License — Tom Wu（全文，取自 jsbn@1.1.0/LICENSE）
---------------------------------------------------------------------------------
-Licensing
----------
-
-This software is covered under the following copyright:
-
-/*
- * Copyright (c) 2003-2005  Tom Wu
- * All Rights Reserved.
- *
- * Permission is hereby granted, free of charge, to any person obtaining
- * a copy of this software and associated documentation files (the
- * "Software"), to deal in the Software without restriction, including
- * without limitation the rights to use, copy, modify, merge, publish,
- * distribute, sublicense, and/or sell copies of the Software, and to
- * permit persons to whom the Software is furnished to do so, subject to
- * the following conditions:
- *
- * The above copyright notice and this permission notice shall be
- * included in all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS-IS" AND WITHOUT WARRANTY OF ANY KIND,
- * EXPRESS, IMPLIED OR OTHERWISE, INCLUDING WITHOUT LIMITATION, ANY
- * WARRANTY OF MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.
- *
- * IN NO EVENT SHALL TOM WU BE LIABLE FOR ANY SPECIAL, INCIDENTAL,
- * INDIRECT OR CONSEQUENTIAL DAMAGES OF ANY KIND, OR ANY DAMAGES WHATSOEVER
- * RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER OR NOT ADVISED OF
- * THE POSSIBILITY OF DAMAGE, AND ON ANY THEORY OF LIABILITY, ARISING OUT
- * OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
- *
- * In addition, the following condition applies:
- *
- * All redistributions must retain an intact copy of this copyright notice
- * and disclaimer.
- */
-
-Address all questions regarding this license to:
-
-  Tom Wu
-  tjw@cs.Stanford.EDU
-
-2.3 New BSD License (3-clause) — node-forge 1.3.1
---------------------------------------------------------------------------------
-New BSD License (3-clause)
-
-Copyright (c) 2010, Digital Bazaar, Inc.
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without modification,
-are permitted provided that the following conditions are met:
-
-* Redistributions of source code must retain the above copyright notice, this
-  list of conditions and the following disclaimer.
-* Redistributions in binary form must reproduce the above copyright notice,
-  this list of conditions and the following disclaimer in the documentation
-  and/or other materials provided with the distribution.
-* Neither the name of Digital Bazaar, Inc. nor the names of its contributors
-  may be used to endorse or promote products derived from this software without
-  specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
-ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
-WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL DIGITAL BAZAAR BE LIABLE FOR ANY DIRECT, INDIRECT,
-INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
-PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
-LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
-OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
-ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-注：node-forge 同时提供 GPL-2.0 选项，本项目选择 BSD-3-Clause 许可使用；
-    GPL-2.0 全文见 https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-
-2.4 Webtoolkit.info 站点许可与 CC BY 2.0 UK — MD5 原始实现
---------------------------------------------------------------------------------
-Webtoolkit.info 站点许可（https://www.webtoolkit.info/license1/index.html）要点：
-
-As long as you leave the copyright notice of the original script, or link back
-to this website, you can use any of the content published on this website free
-of charge for any use: commercial or noncommercial. However, under the license
-(http://creativecommons.org/licenses/by/2.0/uk/) they are released through
-there are limitations to what you may or may not do.
-
-You Can:
-- Use the resources in your personal work, in whole or part.
-- Use the resources in your commercial work, in whole or part.
-- Modify the work to your personal preference.
-- Share the resources with others, under the following terms:
-  - Link to the resource webpage, not the download file.
-  - Use an excerpt from the webpage if necessary (don't copy the full article
-    and display it on your site)
-
-You Can Not:
-- You can NOT sell the resources directly for profit (eg. Selling the items on
-  stock resource websites)
-- You can NOT copy the full webpage and display it on your own website.
-
-CC BY 2.0 UK（Attribution 2.0 England and Wales）要点：
-- 允许复制、修改、改编、翻译、汇编与公开发布（含商业用途）。
-- 必须在所有副本上引用许可（URI 或适合媒介的方式）：
-  https://creativecommons.org/licenses/by/2.0/uk/
-- 必须承认原作者署名权并按媒介适当署名（原始出处：
-  http://www.webtoolkit.info/javascript-md5.html）。
-- 在合理可行范围内保留与许可相关的声明与 URI。
-- 不得附加限制本许可条款的条件，不得施加限制性 DRM，不得再分许可。
-- 许可全文：https://creativecommons.org/licenses/by/2.0/uk/legalcode
-
-2.5 MIT License — PHP.js / Locutus（MD5 移植改进部分）
---------------------------------------------------------------------------------
-MIT License
-
-Copyright (c) 2007-2024 Kevin van Zonneveld (https://kvz.io) and Contributors
-(https://locutus.io/authors)
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of
-this software and associated documentation files (the "Software"), to deal in
-the Software without restriction, including without limitation the rights to
-use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
-of the Software, and to permit persons to whom the Software is furnished to do
-so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
---------------------------------------------------------------------------------
-三、分发与合规说明
---------------------------------------------------------------------------------
-
-- 分发本项目时，请连同本文件（THIRD-PARTY-NOTICES.txt）与自有代码许可
-  （LICENSE）一并分发，并保留 index.html 页脚的开源声明及内嵌的完整许可全文。
-- 上述第三方源码文件为上游压缩构建，文件内不含原始版权注释；完整版权与许可
-  文本同时随本文件与 index.html 页脚内嵌提供，即使只部署 index.html + css/ + js/
-  也随页面附带了全部版权与许可声明，满足 MIT / BSD-3-Clause / Tom Wu 许可要求。
-- 本项目仅对 js/md5.js 做过删减重复实现的修改，其余第三方文件未做代码改动。
-- 页面页脚为简版摘要，可展开查看内嵌全文，或点击链接打开本文件。
-</pre>
-            </details>
-        </details>
+        <div>Copyright © <span id="copyright-year">2026</span> saharaliu. 本项目全部代码与资源以 <a href="LICENSE" target="_blank" rel="noopener">MIT License</a> 开源；纯本地离线运行，无任何第三方依赖。</div>
     </footer>
 
     <!-- 引入加密算法库与页面逻辑 -->
@@ -1260,7 +1034,8 @@ SOFTWARE.
     <script src="js/sm3.js"></script>
     <script src="js/sm4.js"></script>
     <script src="js/gmsm-all.js"></script>
-    <script src="js/vendor/forge.min.js"></script>
+    <script src="js/asn1.js"></script>
+    <script src="js/pki.js"></script>
     <script src="js/app.js"></script>
     <script src="js/cert.js"></script>
 </body>

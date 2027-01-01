@@ -159,6 +159,29 @@ h1 {
     margin-bottom: 0;
 }
 
+.field-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.field-action {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--primary);
+    font-size: 12px;
+    cursor: pointer;
+    transition: color 0.2s, background-color 0.2s;
+}
+
+.field-action:hover {
+    background-color: var(--primary-soft);
+}
+
 .field-clear {
     flex-shrink: 0;
     padding: 2px 8px;
@@ -423,83 +446,6 @@ footer.site-footer {
     color: var(--muted);
     font-size: 13px;
     border-top: 1px solid var(--border);
-}
-
-.third-party-notices {
-    margin-top: 14px;
-    padding-top: 12px;
-    border-top: 1px solid var(--border);
-    text-align: left;
-    font-size: 12px;
-    line-height: 1.7;
-}
-
-.third-party-notices > summary {
-    cursor: pointer;
-    color: var(--primary);
-    font-weight: 600;
-    text-align: center;
-    user-select: none;
-}
-
-.third-party-notices[open] > summary {
-    margin-bottom: 8px;
-}
-
-.third-party-notices ul {
-    margin: 0 0 8px;
-    padding-left: 20px;
-}
-
-.third-party-notices li {
-    margin-bottom: 6px;
-}
-
-.third-party-notices code {
-    font-family: var(--mono);
-    font-size: 11.5px;
-    background: #eef2f7;
-    padding: 1px 4px;
-    border-radius: 3px;
-}
-
-.third-party-notices a {
-    color: var(--primary);
-    text-decoration: none;
-}
-
-.third-party-notices a:hover {
-    text-decoration: underline;
-}
-
-.third-party-notices .notice-note {
-    margin: 0;
-}
-
-.third-party-notices .license-details {
-    margin-top: 8px;
-}
-
-.third-party-notices .license-details summary {
-    cursor: pointer;
-    color: var(--primary);
-    font-weight: 600;
-    user-select: none;
-}
-
-.third-party-notices .license-fulltext {
-    margin: 8px 0 0;
-    padding: 10px 12px;
-    max-height: 360px;
-    overflow: auto;
-    background: #f8fafc;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    font-family: var(--mono);
-    font-size: 11px;
-    line-height: 1.55;
-    white-space: pre-wrap;
-    color: var(--text);
 }
 
 /* 证书工具扩展样式 */

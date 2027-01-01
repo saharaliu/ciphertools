@@ -36,6 +36,8 @@ class AES {
                 if (mode === 'CTR') {
                     algorithm.counter = iv;
                     algorithm.length = 64;
+                } else if (mode === 'GCM') {
+                    algorithm.tagLength = 128;
                 }
                 out = new Uint8Array(await window.crypto.subtle.encrypt(algorithm, cryptoKey, data));
             }
@@ -85,6 +87,8 @@ class AES {
                 if (mode === 'CTR') {
                     algorithm.counter = iv;
                     algorithm.length = 64;
+                } else if (mode === 'GCM') {
+                    algorithm.tagLength = 128;
                 }
                 data = new Uint8Array(await window.crypto.subtle.decrypt(algorithm, cryptoKey, cipher));
             }
@@ -175,7 +179,7 @@ class AES {
 
     // 获取算法名称（Web Crypto API格式）
     getAlgorithmName(mode) {
-        return {CBC: 'AES-CBC', CTR: 'AES-CTR'}[mode];
+        return {CBC: 'AES-CBC', CTR: 'AES-CTR', GCM: 'AES-GCM'}[mode];
     }
 
     // ArrayBuffer转Base64

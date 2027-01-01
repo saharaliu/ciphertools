@@ -2,7 +2,7 @@
 (function (global) {
     const DICT = {
         // === 站点与导航 ===
-        '国际、国密加密算法工具集合': 'Standard & ShangMi (SM) Cryptography Toolkit',
+        '国际、国密在线加密算法工具集合': 'Standard & ShangMi (SM) Online Cryptography Toolkit',
         'RSA · SM2 · AES · SM3 · MD5 · SM4 · Base64 — 在线加密工具集合': 'RSA · SM2 · AES · SM3 · MD5 · SM4 · Base64 — Online Crypto Toolkit',
         '密钥对生成': 'Key Pair Generation',
         '加密/解密': 'Encrypt / Decrypt',
@@ -37,7 +37,7 @@
         '复制私钥 PEM': 'Copy Private Key PEM', '复制私钥 hex': 'Copy Private Key hex', '复制私钥': 'Copy Private Key',
         '复制合并公钥 (n,e)': 'Copy Combined Public Key (n,e)',
         '复制合并私钥 (n,d,p,q,dp,dq,qinv)': 'Copy Combined Private Key (n,d,p,q,dp,dq,qinv)',
-        '复制 ISO': 'Copy ISO', '复制 UTC': 'Copy UTC', '复制秒': 'Copy Seconds', '复制毫秒': 'Copy Milliseconds',
+        '复制 ISO': 'ISO', '复制 UTC': 'UTC', '复制秒': 's', '复制毫秒': 'ms',
         '复制 SHA-1': 'Copy SHA-1', '复制 SHA-256': 'Copy SHA-256', '复制 Subject DN': 'Copy Subject DN',
         '下载': 'Download', '下载私钥': 'Download Private Key', '选择文件': 'Select File',
         '选择私钥文件': 'Select Private Key File', '选择证书文件': 'Select Certificate File',

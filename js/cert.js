@@ -71,7 +71,7 @@ function certErr(id, message) {
 
 function certKv(rows) {
     return rows.map(([k, v]) =>
-        `<span class="k">${certEsc(k)}</span><span class="v">${certEsc(v)}</span>`
+        `<span class="k">${certEsc(t(k))}</span><span class="v">${certEsc(t(v))}</span>`
     ).join('');
 }
 
@@ -79,18 +79,19 @@ function certOk(id, title, rows) {
     const el = certEl(id);
     if (!el) return;
     el.classList.remove('is-error', 'is-success');
-    el.innerHTML = `<span class="ok-badge">${certEsc(title)}</span>` +
+    el.innerHTML = `<span class="ok-badge">${certEsc(t(title))}</span>` +
         (rows ? `<div class="kv-list" style="margin-top:8px">${certKv(rows)}</div>` : '');
 }
 
 function certFail(id, title, errId, err) {
     const el = certEl(id);
+    const msg = t(title + '：' + (err && err.message ? err.message : String(err || '')));
     if (el) {
         el.classList.add('is-error');
         el.classList.remove('is-success');
-        el.textContent = title + '：' + (err && err.message ? err.message : String(err || ''));
+        el.textContent = msg;
     }
-    if (errId) certErr(errId, title + '：' + (err && err.message ? err.message : String(err || '')));
+    if (errId) certErr(errId, msg);
 }
 
 function certDecodePemBlocks(text) {
@@ -458,7 +459,7 @@ function certExportPublicKey() {
         ['PEM', pem.replace(/\s+/g, ' ').slice(0, 120) + ' ...']
     ]) + `<div style="grid-column:1/-1;margin-top:8px"><textarea id="m-v-pub-out" rows="3" readonly>${certEsc(pem)}</textarea>
         <div class="action-row"><button type="button" class="btn btn-ghost btn-sm" onclick="copyField('m-v-pub-out', this)">复制公钥 PEM</button>
-        <button type="button" class="btn btn-ghost btn-sm" onclick="certDownload('m-v-pub-out','public-key.pem')">下载公钥</button></div></div>`;
+        <button type="button" class="btn btn-ghost btn-sm" onclick="certDownload('m-v-pub-out','public-key.pem')">${certEsc(t('下载公钥'))}</button></div></div>`;
 }
 
 /* ---------- 1. 证书/私钥校验 ---------- */
@@ -502,7 +503,7 @@ function certVerifyMatch() {
         } else {
             const el = certEl('m-v-result');
             el.classList.add('is-error');
-            el.innerHTML = '<span class="err-badge">✗ 证书与私钥不匹配</span><div class="kv-list" style="margin-top:8px">' + certKv([
+            el.innerHTML = t('<span class="err-badge">✗ 证书与私钥不匹配</span>') + '<div class="kv-list" style="margin-top:8px">' + certKv([
                 ['证书公钥', certPublicKeyLabel(cert.publicKey)],
                 ['私钥对应公钥', certPublicKeyLabel(privKey)]
             ]) + '</div>';
@@ -667,13 +668,13 @@ function certRefreshReuseSelects() {
     if (!list.length) {
         const opt = document.createElement('option');
         opt.value = '';
-        opt.textContent = `尚未生成 ${algo} 密钥对（请先到「密钥对生成」页申请）`;
+        opt.textContent = t(`尚未生成 ${algo} 密钥对（请先到「密钥对生成」页申请）`);
         sel.appendChild(opt);
     } else {
         list.forEach(item => {
             const opt = document.createElement('option');
             opt.value = item.id;
-            opt.textContent = `${algo} 密钥 ${item.label}`;
+            opt.textContent = `${algo} ${t('密钥')} ${item.label}`;
             sel.appendChild(opt);
         });
     }
@@ -715,13 +716,13 @@ function certGenKindChange() {
     certEl('m-g-self-wrap').hidden = !isSelf;
     certEl('m-g-tpl-wrap').hidden = isCa;
     certEl('m-g-adv-wrap').hidden = isCa;
-    certEl('m-g-hint').textContent = isCa
+    certEl('m-g-hint').textContent = t(isCa
         ? '生成自签根 CA，可直接带入「CA 签发证书」签发叶子证书。'
         : isSelf
             ? '证书申请：生成私钥并一步自签私有证书，无需先建根 CA。'
-            : '证书申请：生成 PKCS#10 CSR，可交由「CA 签发证书」签发。';
-    certEl('m-g-btn').textContent = isCa ? '生成自签根 CA' : isSelf ? '生成自签私有证书' : '生成 CSR';
-    certEl('m-g-out-label').textContent = isCa ? '根证书 PEM' : isSelf ? '自签证书 PEM' : 'CSR PEM';
+            : '证书申请：生成 PKCS#10 CSR，可交由「CA 签发证书」签发。');
+    certEl('m-g-btn').textContent = t(isCa ? '生成自签根 CA' : isSelf ? '生成自签私有证书' : '生成 CSR');
+    certEl('m-g-out-label').textContent = t(isCa ? '根证书 PEM' : isSelf ? '自签证书 PEM' : 'CSR PEM');
     certEl('m-g-out').placeholder = isCa || isSelf
         ? '-----BEGIN CERTIFICATE----- ...'
         : '-----BEGIN CERTIFICATE REQUEST----- ...';
@@ -874,7 +875,7 @@ function certIssueModeChange() {
         certEl('m-s-src').value = 'inline';
         certIssueSrcChange();
     }
-    certEl('m-s-out-label').textContent = isSelf ? '自签私有证书 PEM' : '叶子证书 PEM';
+    certEl('m-s-out-label').textContent = t(isSelf ? '自签私有证书 PEM' : '叶子证书 PEM');
     certUpdateIssueSummary();
 }
 
@@ -963,7 +964,7 @@ async function certIssue() {
             ['KeyUsage', built.ku.join(', ') || '（无 KeyUsage）'],
             ['序列号', cert.serialNumber]
         ]);
-        certEl('m-s-summary').firstElementChild.textContent = '签发摘要';
+        certEl('m-s-summary').firstElementChild.textContent = t('签发摘要');
     } catch (e) {
         certFail('m-s-summary', '签发失败', 'm-s-error', e);
     }
@@ -996,11 +997,11 @@ function certClear(scope) {
     clearFields((map[scope] || []).join(','));
     if (scope === 'verify') {
         certVerifyState = null;
-        certEl('m-v-result').textContent = '等待校验证书与私钥...';
-        certEl('m-v-extra').innerHTML = '<span class="k">状态</span><span class="v">校验后显示</span>';
+        certEl('m-v-result').textContent = t('等待校验证书与私钥...');
+        certEl('m-v-extra').innerHTML = t('<span class="k">状态</span><span class="v">校验后显示</span>');
     }
-    if (scope === 'convert') certEl('m-c-detail').textContent = '等待解析证书详情...';
-    if (scope === 'details') certEl('m-c-detail').textContent = '等待解析证书详情...';
+    if (scope === 'convert') certEl('m-c-detail').textContent = t('等待解析证书详情...');
+    if (scope === 'details') certEl('m-c-detail').textContent = t('等待解析证书详情...');
     if (scope === 'gen') {
         certGenState = {};
         certUpdateGenSummary();
@@ -1009,6 +1010,22 @@ function certClear(scope) {
         certIssueState = {};
         certUpdateIssueSummary();
     }
+}
+
+/* 切换语言时重置证书工具到目标语言的干净初始态 */
+function certResetForLanguage() {
+    certVerifyState = null;
+    certGenState = {};
+    certIssueState = {};
+    ['verify', 'convert', 'gen', 'issue'].forEach(certClear);
+    certGenKindChange();
+    certGenSrcChange();
+    certIssueModeChange();
+    certApplyTemplate('m-g');
+    certApplyTemplate('m-s');
+    certRefreshReuseSelects();
+    certUpdateGenSummary();
+    certUpdateIssueSummary();
 }
 
 /* 初始化证书工具 */

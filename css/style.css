@@ -64,6 +64,110 @@ body {
     color: #ffffff;
 }
 
+.help-open-btn {
+    position: absolute;
+    top: 0;
+    left: 0;
+    min-width: 56px;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+    box-sizing: border-box;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.help-open-btn:hover {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+/* ===== 帮助文档弹窗 ===== */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.modal-overlay[hidden] {
+    display: none;
+}
+
+.modal-dialog {
+    width: min(960px, 100%);
+    height: min(720px, calc(100vh - 48px));
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--primary-soft);
+    flex: 0 0 auto;
+}
+
+.modal-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.modal-close {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.modal-close:hover {
+    background: var(--danger-soft, #fdecea);
+    color: var(--danger, #e74c3c);
+}
+
+.help-frame {
+    flex: 1 1 auto;
+    width: 100%;
+    border: none;
+    background: #ffffff;
+}
+
+@media (max-width: 640px) {
+    .modal-overlay {
+        padding: 0;
+    }
+
+    .modal-dialog {
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        border-radius: 0;
+    }
+}
+
 h1 {
     color: var(--text);
     margin: 0 0 6px;

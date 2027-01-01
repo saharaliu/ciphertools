@@ -3010,9 +3010,49 @@ gJlaASqD
             if (fileInfo) fileInfo.textContent = '';
             Object.keys(CONVERT_STATUS_IDS).forEach(syncConvertBtn);
             if (typeof certResetForLanguage === 'function') certResetForLanguage();
+            syncHelpFrameLang();
         }
 
+        // ===== 帮助文档弹窗 =====
+        function syncHelpFrameLang() {
+            const modal = document.getElementById('help-modal');
+            const frame = document.getElementById('help-frame');
+            if (!modal || modal.hidden || !frame) return;
+            frame.src = I18N.getLang() === 'en' ? 'help-en.html' : 'help.html';
+        }
+
+        function openHelpModal() {
+            const modal = document.getElementById('help-modal');
+            const frame = document.getElementById('help-frame');
+            if (!modal || !frame) return;
+            frame.src = I18N.getLang() === 'en' ? 'help-en.html' : 'help.html';
+            modal.hidden = false;
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeHelpModal() {
+            const modal = document.getElementById('help-modal');
+            if (!modal) return;
+            modal.hidden = true;
+            document.body.style.overflow = '';
+            const frame = document.getElementById('help-frame');
+            if (frame) frame.src = 'about:blank';
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('help-modal');
+                if (modal && !modal.hidden) closeHelpModal();
+            }
+        });
+
         document.getElementById('copyright-year').textContent = new Date().getFullYear();
+        const helpModalEl = document.getElementById('help-modal');
+        if (helpModalEl) {
+            helpModalEl.addEventListener('click', (e) => {
+                if (e.target === helpModalEl) closeHelpModal();
+            });
+        }
         captureInitialState();
         applyDefaultKeys();
         refreshKeySourceSelects();

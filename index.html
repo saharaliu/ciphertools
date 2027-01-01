@@ -11,19 +11,23 @@
 
 <body>
     <header class="page-header">
+        <div class="lang-switch">
+            <button type="button" class="lang-btn active" id="lang-zh" onclick="switchLanguage('zh')">中文</button>
+            <button type="button" class="lang-btn" id="lang-en" onclick="switchLanguage('en')">EN</button>
+        </div>
         <h1>国际、国密加密算法工具集合</h1>
-        <p class="subtitle">RSA · SM2 · AES · SM3 · MD5 · SM4 · Base64 — Online Crypto Toolkit</p>
+        <p class="subtitle">RSA · SM2 · AES · SM3 · MD5 · SM4 · Base64 — 在线加密工具集合</p>
     </header>
 
     <nav class="tabs" role="tablist">
-        <div class="tab active" data-tab="keygen" role="tab">密钥对生成</div>
-        <div class="tab" data-tab="encrypt" role="tab">加密/解密</div>
-        <div class="tab" data-tab="sign" role="tab">签名/验签</div>
-        <div class="tab" data-tab="hash" role="tab">摘要算法</div>
-        <div class="tab" data-tab="base" role="tab">编码转换</div>
-        <div class="tab" data-tab="file" role="tab">文件转换</div>
-        <div class="tab" data-tab="tool" role="tab">数据生成</div>
-        <div class="tab" data-tab="cert" role="tab">证书工具</div>
+        <div class="tab active" data-tab="keygen" role="tab" title="RSA / SM2 密钥对生成、密钥解析与格式转换">密钥对生成</div>
+        <div class="tab" data-tab="encrypt" role="tab" title="AES / SM4 对称加密与 RSA / SM2 非对称加密">加密/解密</div>
+        <div class="tab" data-tab="sign" role="tab" title="RSA / SM2 签名、验签与签名格式转换">签名/验签</div>
+        <div class="tab" data-tab="hash" role="tab" title="SHA-256 / SHA-512 / MD5 / SM3 摘要与 HMAC">摘要算法</div>
+        <div class="tab" data-tab="base" role="tab" title="Base64 / Hex / URL / JSON / XML / YAML / HTML / CSV">编码转换</div>
+        <div class="tab" data-tab="file" role="tab" title="文件与 Base64 / Hex 互转">文件转换</div>
+        <div class="tab" data-tab="tool" role="tab" title="随机数、UUID 与时间戳">数据生成</div>
+        <div class="tab" data-tab="cert" role="tab" title="X.509 证书解析、CSR / 根 CA 生成与证书链验证">证书工具</div>
     </nav>
 
     <!-- 密钥对生成 -->
@@ -181,7 +185,7 @@
                         <button class="btn btn-primary" onclick="aesDecrypt()">AES解密</button>
                     </div>
                     <div class="field">
-                        <div class="field-head"><label for="aes-ciphertext">密文 (Base64)</label><button type="button" class="field-clear" onclick="clearFields('aes-ciphertext')">清除</button></div>
+                        <div class="field-head"><label for="aes-ciphertext">密文 (Base64)</label><span class="field-head-actions"><button type="button" class="field-convert" id="aes-ciphertext-convert" onclick="convertFieldEncoding('aes-ciphertext', this)">转 Hex</button><button type="button" class="field-clear" onclick="clearFields('aes-ciphertext')">清除</button></span></div>
                         <textarea id="aes-ciphertext" rows="3" placeholder="加密后在此显示；解密时在此粘贴密文"></textarea>
                     </div>
                     <div class="action-row">
@@ -217,7 +221,7 @@
                         <button class="btn btn-primary" onclick="sm4Decrypt()">SM4解密</button>
                     </div>
                     <div class="field">
-                        <div class="field-head"><label for="sm4-ciphertext">密文 (hex)</label><button type="button" class="field-clear" onclick="clearFields('sm4-ciphertext')">清除</button></div>
+                        <div class="field-head"><label for="sm4-ciphertext">密文 (Base64)</label><span class="field-head-actions"><button type="button" class="field-convert" id="sm4-ciphertext-convert" onclick="convertFieldEncoding('sm4-ciphertext', this)">转 Hex</button><button type="button" class="field-clear" onclick="clearFields('sm4-ciphertext')">清除</button></span></div>
                         <textarea id="sm4-ciphertext" rows="3" placeholder="加密后在此显示；解密时在此粘贴密文"></textarea>
                     </div>
                     <div class="action-row">
@@ -270,7 +274,7 @@
                         <button class="btn btn-primary" onclick="rsaDecrypt()">RSA解密</button>
                     </div>
                     <div class="field">
-                        <div class="field-head"><label for="rsa-ciphertext">密文（标准 Base64 / Hex / 十进制）</label><button type="button" class="field-clear" onclick="clearFields('rsa-ciphertext')">清除</button></div>
+                        <div class="field-head"><label for="rsa-ciphertext">密文（标准 Base64 / Hex / 十进制）</label><span class="field-head-actions"><button type="button" class="field-convert" id="rsa-ciphertext-convert" onclick="convertFieldEncoding('rsa-ciphertext', this)">转 Hex</button><button type="button" class="field-clear" onclick="clearFields('rsa-ciphertext')">清除</button></span></div>
                         <textarea id="rsa-ciphertext" rows="3" placeholder="加密后在此显示；解密时在此粘贴密文"></textarea>
                     </div>
                     <details>
@@ -327,7 +331,7 @@
                         <button class="btn btn-primary" onclick="sm2Decrypt()">SM2解密</button>
                     </div>
                     <div class="field">
-                        <div class="field-head"><label for="sm2-ciphertext">密文（Base64 / Hex）</label><button type="button" class="field-clear" onclick="clearFields('sm2-ciphertext')">清除</button></div>
+                        <div class="field-head"><label for="sm2-ciphertext">密文（Base64 / Hex）</label><span class="field-head-actions"><button type="button" class="field-convert" id="sm2-ciphertext-convert" onclick="convertFieldEncoding('sm2-ciphertext', this)">转 Hex</button><button type="button" class="field-clear" onclick="clearFields('sm2-ciphertext')">清除</button></span></div>
                         <textarea id="sm2-ciphertext" rows="3" placeholder="加密后在此显示；解密时在此粘贴密文"></textarea>
                     </div>
                     <details>
@@ -386,7 +390,7 @@
                         <button class="btn btn-primary" onclick="rsaVerify()">RSA验签</button>
                     </div>
                     <div class="field">
-                        <div class="field-head"><label for="rsa-signature">签名（Base64）</label><button type="button" class="field-clear" onclick="clearFields('rsa-signature')">清除</button></div>
+                        <div class="field-head"><label for="rsa-signature">签名（Base64）</label><span class="field-head-actions"><button type="button" class="field-convert" id="rsa-signature-convert" onclick="convertFieldEncoding('rsa-signature', this)">转 Hex</button><button type="button" class="field-clear" onclick="clearFields('rsa-signature')">清除</button></span></div>
                         <textarea id="rsa-signature" rows="3" placeholder="签名后在此显示；验签时把签名粘到这里"></textarea>
                     </div>
                     <details>
@@ -431,7 +435,7 @@
                         <button class="btn btn-primary" onclick="sm2Verify()">SM2验签</button>
                     </div>
                     <div class="field">
-                        <div class="field-head"><label for="sm2-signature">签名（Base64 DER）</label><button type="button" class="field-clear" onclick="clearFields('sm2-signature')">清除</button></div>
+                        <div class="field-head"><label for="sm2-signature">签名（Base64 DER）</label><span class="field-head-actions"><button type="button" class="field-convert" id="sm2-signature-convert" onclick="convertFieldEncoding('sm2-signature', this)">转 Hex</button><button type="button" class="field-clear" onclick="clearFields('sm2-signature')">清除</button></span></div>
                         <textarea id="sm2-signature" rows="3" placeholder="签名后在此显示；验签时把签名粘到这里"></textarea>
                     </div>
                     <details>
@@ -722,6 +726,7 @@
                     <button class="btn btn-ghost btn-sm" onclick="copyField('timestamp-milliseconds', this)">复制毫秒</button>
                     <button class="btn btn-ghost btn-sm" onclick="copyField('timestamp-seconds', this)">复制秒</button>
                     <button class="btn btn-ghost btn-sm" onclick="copyField('timestamp-iso', this)">复制 ISO</button>
+                    <button class="btn btn-ghost btn-sm" onclick="copyField('timestamp-utc', this)">复制 UTC</button>
                     <button class="btn btn-ghost btn-sm" onclick="clearFields('timestamp-milliseconds,timestamp-seconds,timestamp-iso,timestamp-utc')">清空</button>
                 </div>
                 <div class="field">
@@ -1157,6 +1162,7 @@
     </footer>
 
     <!-- 引入加密算法库与页面逻辑 -->
+    <script src="js/i18n.js"></script>
     <script src="js/aes.js"></script>
     <script src="js/rsa.js"></script>
     <script src="js/md5.js"></script>

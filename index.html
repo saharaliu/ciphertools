@@ -341,92 +341,144 @@
 
     <!-- 签名/验签 -->
     <div id="sign" class="tab-content">
-        <div class="info"><p>使用 RSA / SM2 对数据进行签名和验签。签名结果会自动填入签名框，可直接点击验签验证。</p></div>
+        <div class="info"><p>使用 RSA / SM2 对数据进行签名和验签，并提供签名格式转换（DER ↔ 裸 R||S、Base64 ↔ Hex）。签名结果会自动填入签名框，可直接点击验签验证。</p></div>
         <div class="container">
             <section class="algorithm-card">
-                <h3 class="algorithm-title">RSA签名/验签</h3>
+                <h3 class="algorithm-title">签名/验签</h3>
                 <div class="field">
-                    <div class="field-head"><label for="rsa-sign-msg">签名原文</label><button type="button" class="field-clear" onclick="clearFields('rsa-sign-msg')">清除</button></div>
-                    <textarea id="rsa-sign-msg" placeholder="请输入签名原文">这是一段RSA签名测试消息</textarea>
-                </div>
-                <div class="field">
-                    <label for="rsa-sign-key-source">密钥来源</label>
-                    <select id="rsa-sign-key-source" onchange="onKeySourceChange('rsa-sign')">
-                        <option value="manual">手动输入 / 默认演示密钥</option>
+                    <label for="sign-alg">签名算法</label>
+                    <select id="sign-alg" onchange="signAlgChange()">
+                        <option value="rsa" selected>RSA</option>
+                        <option value="sm2">SM2（国密）</option>
                     </select>
                 </div>
-                <div class="field">
-                    <div class="field-head"><label for="rsa-sign-public-key">公钥（验签用）</label><button type="button" class="field-clear" onclick="clearFields('rsa-sign-public-key')">清除</button></div>
-                    <textarea id="rsa-sign-public-key" placeholder="请输入RSA公钥"></textarea>
-                </div>
-                <div class="field">
-                    <div class="field-head"><label for="rsa-sign-private-key">私钥（签名用）</label><button type="button" class="field-clear" onclick="clearFields('rsa-sign-private-key')">清除</button></div>
-                    <textarea id="rsa-sign-private-key" placeholder="请输入RSA私钥"></textarea>
-                </div>
-                <div class="action-row">
-                    <button class="btn btn-primary" onclick="rsaSign()">RSA签名</button>
-                    <button class="btn btn-primary" onclick="rsaVerify()">RSA验签</button>
-                </div>
-                <div class="field">
-                    <div class="field-head"><label for="rsa-signature">签名（Base64）</label><button type="button" class="field-clear" onclick="clearFields('rsa-signature')">清除</button></div>
-                    <textarea id="rsa-signature" rows="3" placeholder="签名后在此显示；验签时把签名粘到这里"></textarea>
-                </div>
-                <details>
-                    <summary>签名 Hex</summary>
+                <div id="sign-rsa-panel">
                     <div class="field">
-                        <label for="rsa-signature-native">原生签名</label>
-                        <textarea id="rsa-signature-native" rows="3" readonly></textarea>
+                        <div class="field-head"><label for="rsa-sign-msg">签名原文</label><button type="button" class="field-clear" onclick="clearFields('rsa-sign-msg')">清除</button></div>
+                        <textarea id="rsa-sign-msg" placeholder="请输入签名原文">这是一段RSA签名测试消息</textarea>
                     </div>
-                </details>
-                <div class="action-row">
-                    <button class="btn btn-ghost btn-sm" onclick="copyField('rsa-signature', this)">复制签名</button>
-                    <button class="btn btn-ghost btn-sm" onclick="clearFields('rsa-sign-msg,rsa-sign-public-key,rsa-sign-private-key,rsa-signature,rsa-signature-native,rsa-sign-result')">清空</button>
-                    <button class="btn btn-ghost btn-sm" onclick="restoreDefaultKeys('rsa')">恢复默认密钥</button>
+                    <div class="field">
+                        <label for="rsa-sign-key-source">密钥来源</label>
+                        <select id="rsa-sign-key-source" onchange="onKeySourceChange('rsa-sign')">
+                            <option value="manual">手动输入 / 默认演示密钥</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <div class="field-head"><label for="rsa-sign-public-key">公钥（验签用）</label><button type="button" class="field-clear" onclick="clearFields('rsa-sign-public-key')">清除</button></div>
+                        <textarea id="rsa-sign-public-key" placeholder="请输入RSA公钥"></textarea>
+                    </div>
+                    <div class="field">
+                        <div class="field-head"><label for="rsa-sign-private-key">私钥（签名用）</label><button type="button" class="field-clear" onclick="clearFields('rsa-sign-private-key')">清除</button></div>
+                        <textarea id="rsa-sign-private-key" placeholder="请输入RSA私钥"></textarea>
+                    </div>
+                    <div class="action-row">
+                        <button class="btn btn-primary" onclick="rsaSign()">RSA签名</button>
+                        <button class="btn btn-primary" onclick="rsaVerify()">RSA验签</button>
+                    </div>
+                    <div class="field">
+                        <div class="field-head"><label for="rsa-signature">签名（Base64）</label><button type="button" class="field-clear" onclick="clearFields('rsa-signature')">清除</button></div>
+                        <textarea id="rsa-signature" rows="3" placeholder="签名后在此显示；验签时把签名粘到这里"></textarea>
+                    </div>
+                    <details>
+                        <summary>签名 Hex</summary>
+                        <div class="field">
+                            <label for="rsa-signature-native">原生签名</label>
+                            <textarea id="rsa-signature-native" rows="3" readonly></textarea>
+                        </div>
+                    </details>
+                    <div class="action-row">
+                        <button class="btn btn-ghost btn-sm" onclick="copyField('rsa-signature', this)">复制签名</button>
+                        <button class="btn btn-ghost btn-sm" onclick="clearFields('rsa-sign-msg,rsa-sign-public-key,rsa-sign-private-key,rsa-signature,rsa-signature-native,rsa-sign-result')">清空</button>
+                        <button class="btn btn-ghost btn-sm" onclick="restoreDefaultKeys('rsa')">恢复默认密钥</button>
+                    </div>
+                    <div class="result" id="rsa-sign-result"></div>
                 </div>
-                <div class="result" id="rsa-sign-result"></div>
+                <div id="sign-sm2-panel" hidden>
+                    <div class="field">
+                        <div class="field-head"><label for="sm2-sign-msg">签名原文</label><button type="button" class="field-clear" onclick="clearFields('sm2-sign-msg')">清除</button></div>
+                        <textarea id="sm2-sign-msg" placeholder="请输入签名原文">这是一段SM2签名测试消息</textarea>
+                    </div>
+                    <div class="field">
+                        <label for="sm2-sign-key-source">密钥来源</label>
+                        <select id="sm2-sign-key-source" onchange="onKeySourceChange('sm2-sign')">
+                            <option value="manual">手动输入 / 默认演示密钥</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <div class="field-head"><label for="sm2-sign-public-key">公钥（验签/ZA用）</label><button type="button" class="field-clear" onclick="clearFields('sm2-sign-public-key')">清除</button></div>
+                        <textarea id="sm2-sign-public-key" placeholder="请输入SM2公钥"></textarea>
+                    </div>
+                    <div class="field">
+                        <div class="field-head"><label for="sm2-sign-private-key">私钥（签名用）</label><button type="button" class="field-clear" onclick="clearFields('sm2-sign-private-key')">清除</button></div>
+                        <textarea id="sm2-sign-private-key" placeholder="请输入SM2私钥"></textarea>
+                    </div>
+                    <div class="action-row">
+                        <button class="btn btn-primary" onclick="sm2Sign()">SM2签名</button>
+                        <button class="btn btn-primary" onclick="sm2Verify()">SM2验签</button>
+                    </div>
+                    <div class="field">
+                        <div class="field-head"><label for="sm2-signature">签名（Base64 DER）</label><button type="button" class="field-clear" onclick="clearFields('sm2-signature')">清除</button></div>
+                        <textarea id="sm2-signature" rows="3" placeholder="签名后在此显示；验签时把签名粘到这里"></textarea>
+                    </div>
+                    <details>
+                        <summary>签名 Hex（DER）</summary>
+                        <div class="field">
+                            <label for="sm2-signature-native">原生签名</label>
+                            <textarea id="sm2-signature-native" rows="3" readonly></textarea>
+                        </div>
+                    </details>
+                    <div class="action-row">
+                        <button class="btn btn-ghost btn-sm" onclick="copyField('sm2-signature', this)">复制签名</button>
+                        <button class="btn btn-ghost btn-sm" onclick="clearFields('sm2-sign-msg,sm2-sign-public-key,sm2-sign-private-key,sm2-signature,sm2-signature-native,sm2-sign-result')">清空</button>
+                        <button class="btn btn-ghost btn-sm" onclick="restoreDefaultKeys('sm2')">恢复默认密钥</button>
+                    </div>
+                    <div class="result" id="sm2-sign-result"></div>
+                </div>
             </section>
 
             <section class="algorithm-card">
-                <h3 class="algorithm-title">SM2签名/验签</h3>
+                <h3 class="algorithm-title">签名格式转换</h3>
+                <p class="hint" id="sigfmt-hint">RSA 签名支持 Base64 ↔ Hex 互转。</p>
                 <div class="field">
-                    <div class="field-head"><label for="sm2-sign-msg">签名原文</label><button type="button" class="field-clear" onclick="clearFields('sm2-sign-msg')">清除</button></div>
-                    <textarea id="sm2-sign-msg" placeholder="请输入签名原文">这是一段SM2签名测试消息</textarea>
-                </div>
-                <div class="field">
-                    <label for="sm2-sign-key-source">密钥来源</label>
-                    <select id="sm2-sign-key-source" onchange="onKeySourceChange('sm2-sign')">
-                        <option value="manual">手动输入 / 默认演示密钥</option>
+                    <label for="sigfmt-alg">算法类型</label>
+                    <select id="sigfmt-alg" onchange="sigFmtAlgChange()">
+                        <option value="rsa" selected>RSA 签名（Base64 ↔ Hex）</option>
+                        <option value="sm2">SM2 签名（DER ↔ 裸 R||S）</option>
                     </select>
                 </div>
-                <div class="field">
-                    <div class="field-head"><label for="sm2-sign-public-key">公钥（验签/ZA用）</label><button type="button" class="field-clear" onclick="clearFields('sm2-sign-public-key')">清除</button></div>
-                    <textarea id="sm2-sign-public-key" placeholder="请输入SM2公钥"></textarea>
-                </div>
-                <div class="field">
-                    <div class="field-head"><label for="sm2-sign-private-key">私钥（签名用）</label><button type="button" class="field-clear" onclick="clearFields('sm2-sign-private-key')">清除</button></div>
-                    <textarea id="sm2-sign-private-key" placeholder="请输入SM2私钥"></textarea>
-                </div>
-                <div class="action-row">
-                    <button class="btn btn-primary" onclick="sm2Sign()">SM2签名</button>
-                    <button class="btn btn-primary" onclick="sm2Verify()">SM2验签</button>
-                </div>
-                <div class="field">
-                    <div class="field-head"><label for="sm2-signature">签名（Base64 DER）</label><button type="button" class="field-clear" onclick="clearFields('sm2-signature')">清除</button></div>
-                    <textarea id="sm2-signature" rows="3" placeholder="签名后在此显示；验签时把签名粘到这里"></textarea>
-                </div>
-                <details>
-                    <summary>签名 Hex（DER）</summary>
+                <div class="cert-grid-2">
                     <div class="field">
-                        <label for="sm2-signature-native">原生签名</label>
-                        <textarea id="sm2-signature-native" rows="3" readonly></textarea>
+                        <label for="sigfmt-in-fmt">输入格式</label>
+                        <select id="sigfmt-in-fmt">
+                            <option value="auto" selected>自动识别</option>
+                            <option value="base64">Base64</option>
+                            <option value="hex">Hex</option>
+                            <option value="raw">裸 R||S（Hex，仅 SM2）</option>
+                        </select>
                     </div>
-                </details>
-                <div class="action-row">
-                    <button class="btn btn-ghost btn-sm" onclick="copyField('sm2-signature', this)">复制签名</button>
-                    <button class="btn btn-ghost btn-sm" onclick="clearFields('sm2-sign-msg,sm2-sign-public-key,sm2-sign-private-key,sm2-signature,sm2-signature-native,sm2-sign-result')">清空</button>
-                    <button class="btn btn-ghost btn-sm" onclick="restoreDefaultKeys('sm2')">恢复默认密钥</button>
+                    <div class="field">
+                        <label for="sigfmt-out-fmt">输出格式</label>
+                        <select id="sigfmt-out-fmt">
+                            <option value="base64" selected>Base64</option>
+                            <option value="hex">Hex</option>
+                            <option value="raw">裸 R||S（Hex，仅 SM2）</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="result" id="sm2-sign-result"></div>
+                <div class="field">
+                    <div class="field-head"><label for="sigfmt-input">输入签名</label><button type="button" class="field-clear" onclick="clearFields('sigfmt-input')">清除</button></div>
+                    <textarea id="sigfmt-input" rows="3" placeholder="粘贴 Base64 / Hex / 裸 R||S 签名..."></textarea>
+                </div>
+                <div class="action-row">
+                    <button class="btn btn-primary" onclick="sigFmtConvert()">转换</button>
+                    <button class="btn btn-ghost btn-sm" onclick="copyField('sigfmt-output', this)">复制结果</button>
+                    <button class="btn btn-ghost btn-sm" onclick="clearFields('sigfmt-input,sigfmt-output,sigfmt-status')">清空</button>
+                </div>
+                <div class="field">
+                    <div class="field-head"><label for="sigfmt-output">转换结果</label><button type="button" class="field-clear" onclick="clearFields('sigfmt-output')">清除</button></div>
+                    <textarea id="sigfmt-output" rows="3" readonly placeholder="转换结果..."></textarea>
+                </div>
+                <div class="result" id="sigfmt-status">等待转换...</div>
             </section>
         </div>
     </div>
@@ -549,19 +601,25 @@
                 <h3 class="algorithm-title">数据格式化</h3>
                 <div class="field">
                     <label for="fmt-type">格式类型</label>
-                    <select id="fmt-type">
+                    <select id="fmt-type" onchange="fmtSwitchType()">
                         <option value="base64">Base64</option>
                         <option value="json">JSON</option>
                         <option value="yaml">YAML</option>
                         <option value="xml">XML</option>
+                        <option value="url">URL</option>
                     </select>
                 </div>
+                <div class="field">
+                    <label for="fmt-method">处理方式</label>
+                    <select id="fmt-method" onchange="fmtMethodChange()"></select>
+                </div>
+                <p class="hint-sm" id="fmt-hint">Base64 清洗并校验：去 Data URL 头、空白与非法字符，补 = 并校验。</p>
                 <div class="field">
                     <div class="field-head"><label for="fmt-input">输入内容</label><button type="button" class="field-clear" onclick="clearFields('fmt-input')">清除</button></div>
                     <textarea id="fmt-input" placeholder="请输入内容..."></textarea>
                 </div>
                 <div class="action-row">
-                    <button class="btn btn-primary" onclick="fmtProcess()">格式化</button>
+                    <button class="btn btn-primary" id="fmt-btn" onclick="fmtProcess()">清洗并校验</button>
                     <button class="btn btn-ghost btn-sm" onclick="fmtCopy(this)">复制结果</button>
                     <button class="btn btn-ghost btn-sm" onclick="fmtClear()">清空</button>
                 </div>
@@ -1052,6 +1110,7 @@
     <script src="js/gmsm-all.js"></script>
     <script src="js/asn1.js"></script>
     <script src="js/pki.js"></script>
+    <script src="js/yaml.js"></script>
     <script src="js/app.js"></script>
     <script src="js/cert.js"></script>
 </body>

@@ -915,6 +915,22 @@ gJlaASqD
 
 
 
+        function symAlgChange() {
+            const alg = document.getElementById('sym-alg').value;
+            const aesPanel = document.getElementById('sym-aes-panel');
+            const sm4Panel = document.getElementById('sym-sm4-panel');
+            if (aesPanel) aesPanel.hidden = alg !== 'aes';
+            if (sm4Panel) sm4Panel.hidden = alg !== 'sm4';
+        }
+
+        function asymAlgChange() {
+            const alg = document.getElementById('asym-alg').value;
+            const rsaPanel = document.getElementById('asym-rsa-panel');
+            const sm2Panel = document.getElementById('asym-sm2-panel');
+            if (rsaPanel) rsaPanel.hidden = alg !== 'rsa';
+            if (sm2Panel) sm2Panel.hidden = alg !== 'sm2';
+        }
+
         function aesModeChange() {
             const mode = document.getElementById('aes-mode').value;
             const wrap = document.getElementById('aes-iv-wrap');
@@ -2245,4 +2261,6 @@ document.getElementById('copyright-year').textContent = new Date().getFullYear()
         refreshKeySourceSelects();
         aesModeChange();
         sm4ModeChange();
+        symAlgChange();
+        asymAlgChange();
         rsaUpdateCryptLimit();

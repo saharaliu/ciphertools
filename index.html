@@ -154,7 +154,7 @@
                 </div>
                 <div class="field">
                     <label for="aes-mode">加密模式</label>
-                    <select id="aes-mode">
+                    <select id="aes-mode" onchange="aesModeChange()">
                         <option value="CBC">CBC</option>
                         <option value="ECB">ECB</option>
                         <option value="CFB">CFB</option>
@@ -162,7 +162,7 @@
                         <option value="CTR">CTR</option>
                     </select>
                 </div>
-                <div class="field">
+                <div class="field" id="aes-iv-wrap">
                     <div class="field-head"><label for="aes-iv">初始化向量 (IV，16字节)</label><button type="button" class="field-clear" onclick="clearFields('aes-iv')">清除</button></div>
                     <input type="text" id="aes-iv" value="1234567890ABCDEF">
                 </div>
@@ -194,12 +194,12 @@
                 </div>
                 <div class="field">
                     <label for="sm4-mode">模式</label>
-                    <select id="sm4-mode">
+                    <select id="sm4-mode" onchange="sm4ModeChange()">
                         <option value="cbc">CBC</option>
                         <option value="ecb">ECB</option>
                     </select>
                 </div>
-                <div class="field">
+                <div class="field" id="sm4-iv-wrap">
                     <div class="field-head"><label for="sm4-iv">初始化向量 (IV，32位 hex)</label><button type="button" class="field-clear" onclick="clearFields('sm4-iv')">清除</button></div>
                     <input type="text" id="sm4-iv" value="9fd694ff9758a25c2064d5c09ec9ae1c">
                 </div>
@@ -233,8 +233,9 @@
                 </div>
                 <div class="field">
                     <div class="field-head"><label for="rsa-public-key">公钥（PEM / 合并 n,e / 模数文本）</label><button type="button" class="field-clear" onclick="clearFields('rsa-public-key')">清除</button></div>
-                    <textarea id="rsa-public-key" placeholder="请输入RSA公钥"></textarea>
+                    <textarea id="rsa-public-key" placeholder="请输入RSA公钥" oninput="rsaUpdateCryptLimit()"></textarea>
                 </div>
+                <p class="hint-sm" id="rsa-crypt-limit">RSA PKCS#1 v1.5 单次加密明文上限 = 模长（字节）− 11（1024 位≈117 字节，2048 位≈245 字节，4096 位≈501 字节）；超长文本请先使用 AES / SM4 加密。</p>
                 <div class="field">
                     <div class="field-head"><label for="rsa-private-key">私钥（PEM / 合并 n,d,... / 模数文本）</label><button type="button" class="field-clear" onclick="clearFields('rsa-private-key')">清除</button></div>
                     <textarea id="rsa-private-key" placeholder="请输入RSA私钥"></textarea>
@@ -284,19 +285,20 @@
                     <textarea id="sm2-private-key" placeholder="请输入SM2私钥"></textarea>
                 </div>
                 <div class="field">
-                    <label for="sm2-cipher-mode">密文顺序</label>
+                    <label for="sm2-cipher-mode">密文顺序（仅加密）</label>
                     <select id="sm2-cipher-mode">
                         <option value="1" selected>C1C3C2（国标 GM/T 0009，推荐）</option>
                         <option value="0">C1C2C3（旧版/部分工具）</option>
                     </select>
                 </div>
                 <div class="field">
-                    <label for="sm2-output-encoding">加密输出编码</label>
+                    <label for="sm2-output-encoding">输出编码（仅加密）</label>
                     <select id="sm2-output-encoding">
                         <option value="base64" selected>Base64</option>
                         <option value="hex">Hex</option>
                     </select>
                 </div>
+                <p class="hint-sm">以上两项仅作用于加密输出；解密时自动识别密文顺序（C1C3C2 / C1C2C3）与编码（Base64 / Hex）。</p>
                 <div class="action-row">
                     <button class="btn btn-primary" onclick="sm2Encrypt()">SM2加密</button>
                     <button class="btn btn-primary" onclick="sm2Decrypt()">SM2解密</button>

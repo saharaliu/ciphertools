@@ -420,6 +420,13 @@ button:disabled {
     flex-wrap: wrap;
 }
 
+.file-picker.dragover {
+    outline: 2px dashed var(--primary);
+    outline-offset: 6px;
+    border-radius: var(--radius-sm);
+    background-color: var(--primary-soft);
+}
+
 .file-picker input[type="file"] {
     flex: 1 1 180px;
     width: auto;

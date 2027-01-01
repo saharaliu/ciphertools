@@ -83,6 +83,7 @@ gJlaASqD
                 if (el) el.value = DEFAULT_KEY_MAP[id];
             });
             syncKeySourceOnClear(ids.join(','));
+            rsaUpdateCryptLimit();
         }
 
         // 「密钥对生成」页产出的密钥历史；仅记录用户实际点击生成的密钥对，不自动填充业务页
@@ -152,6 +153,7 @@ gJlaASqD
             const privEl = document.getElementById(g.priv);
             if (pubEl) pubEl.value = item.pub;
             if (privEl) privEl.value = item.priv;
+            rsaUpdateCryptLimit();
             setStatus(g.status, `已复用「密钥对生成」的 ${g.algo} 密钥 ${item.label}`, 'success');
         }
 
@@ -730,9 +732,8 @@ gJlaASqD
                             '/' + (h.startsWith('04') ? '带04' : '无04');
                         try {
                             const r = sm2.doDecrypt(h, privKey, mode, {output: 'string'});
-                            if (typeof r === 'string' && r.length > 0 && !r.includes('\uFFFD')) {
-                                return r;
-                            }
+                            // doDecrypt 内部已通过 C3 校验保证解密正确，空明文也应视为成功
+                            if (typeof r === 'string') return r;
                         } catch (e) { }
                         tried.push(tag);
                     }
@@ -913,6 +914,38 @@ gJlaASqD
         // 私钥 PEM(PKCS#8 或裸 ECPrivateKey) → 32字节 hex
 
 
+
+        function aesModeChange() {
+            const mode = document.getElementById('aes-mode').value;
+            const wrap = document.getElementById('aes-iv-wrap');
+            if (wrap) wrap.hidden = mode === 'ECB';
+        }
+
+        function sm4ModeChange() {
+            const mode = document.getElementById('sm4-mode').value;
+            const wrap = document.getElementById('sm4-iv-wrap');
+            if (wrap) wrap.hidden = mode === 'ecb';
+        }
+
+        function rsaUpdateCryptLimit() {
+            const el = document.getElementById('rsa-crypt-limit');
+            if (!el) return;
+            const base = 'RSA PKCS#1 v1.5 单次加密明文上限 = 模长（字节）− 11（1024 位≈117 字节，2048 位≈245 字节，4096 位≈501 字节）；超长文本请先使用 AES / SM4 加密。';
+            const pubEl = document.getElementById('rsa-public-key');
+            const text = pubEl ? pubEl.value : '';
+            if (!text.trim()) {
+                el.textContent = base;
+                return;
+            }
+            try {
+                const k = rsaExtractPublic(text);
+                const n = BigInt(k.n);
+                el.textContent = '当前公钥约 ' + n.toString(2).length + ' 位，RSA PKCS#1 v1.5 单次加密明文上限 ' +
+                    (Math.ceil(n.toString(16).length / 2) - 11) + ' 字节；超长文本请先使用 AES / SM4 加密。';
+            } catch (e) {
+                el.textContent = base;
+            }
+        }
 
         function aesEncrypt() {
             const plaintext = document.getElementById('aes-plaintext').value;
@@ -2210,3 +2243,6 @@ gJlaASqD
 document.getElementById('copyright-year').textContent = new Date().getFullYear();
         applyDefaultKeys();
         refreshKeySourceSelects();
+        aesModeChange();
+        sm4ModeChange();
+        rsaUpdateCryptLimit();

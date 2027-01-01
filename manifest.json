@@ -1,0 +1,25 @@
+{
+    "name": "ciphertools — 国际、国密在线加密算法工具集合",
+    "short_name": "ciphertools",
+    "description": "纯本地离线运行的国际与国密加密算法工具集：RSA / SM2 / AES / SM4 / SM3 / Base64 / 证书工具。",
+    "lang": "zh-CN",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#141926",
+    "theme_color": "#3498db",
+    "icons": [
+        {
+            "src": "icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}

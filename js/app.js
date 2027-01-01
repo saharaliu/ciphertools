@@ -1,6 +1,5 @@
 /* 国际、国密加密算法工具集合 - 页面逻辑 */
 
-let selectedFile = null;
         let lastFileDataUrl = '';
 
         // 演示用默认密钥对（仅用于本地测试，请勿用于生产环境）
@@ -83,6 +82,87 @@ gJlaASqD
                 const el = document.getElementById(id);
                 if (el) el.value = DEFAULT_KEY_MAP[id];
             });
+            syncKeySourceOnClear(ids.join(','));
+        }
+
+        // 「密钥对生成」页产出的密钥历史；仅记录用户实际点击生成的密钥对，不自动填充业务页
+        const generatedKeyStore = { RSA: [], SM2: [] };
+        const generatedKeySeq = { RSA: 0, SM2: 0 };
+
+        const KEY_SOURCE_GROUPS = {
+            'rsa-crypt': {algo: 'RSA', pub: 'rsa-public-key', priv: 'rsa-private-key', status: 'rsa-result', select: 'rsa-crypt-key-source'},
+            'sm2-crypt': {algo: 'SM2', pub: 'sm2-public-key', priv: 'sm2-private-key', status: 'sm2-result', select: 'sm2-crypt-key-source'},
+            'rsa-sign':  {algo: 'RSA', pub: 'rsa-sign-public-key', priv: 'rsa-sign-private-key', status: 'rsa-sign-result', select: 'rsa-sign-key-source'},
+            'sm2-sign':  {algo: 'SM2', pub: 'sm2-sign-public-key', priv: 'sm2-sign-private-key', status: 'sm2-sign-result', select: 'sm2-sign-key-source'}
+        };
+
+        function recordGeneratedKeys(algo, pub, priv) {
+            const list = generatedKeyStore[algo];
+            if (!list || !pub || !priv) return;
+            generatedKeySeq[algo] += 1;
+            const time = new Date().toTimeString().slice(0, 8);
+            const seq = generatedKeySeq[algo];
+            list.unshift({id: 'k' + algo + seq, pub, priv, label: `#${seq} (${time})`});
+            if (list.length > 10) list.length = 10;
+            refreshKeySourceSelects();
+        }
+
+        function refreshKeySourceSelects() {
+            Object.values(KEY_SOURCE_GROUPS).forEach(g => {
+                const sel = document.getElementById(g.select);
+                if (!sel) return;
+                const prev = sel.value;
+                const list = generatedKeyStore[g.algo];
+                sel.innerHTML = '';
+                const manual = document.createElement('option');
+                manual.value = 'manual';
+                manual.textContent = '手动输入 / 默认演示密钥';
+                sel.appendChild(manual);
+                if (!list.length) {
+                    const empty = document.createElement('option');
+                    empty.value = 'generated';
+                    empty.textContent = `复用「密钥对生成」${g.algo} 密钥（尚未生成）`;
+                    sel.appendChild(empty);
+                } else {
+                    list.forEach(item => {
+                        const opt = document.createElement('option');
+                        opt.value = 'key:' + item.id;
+                        opt.textContent = `复用「密钥对生成」${g.algo} 密钥 ${item.label}`;
+                        sel.appendChild(opt);
+                    });
+                }
+                sel.value = Array.from(sel.options).some(o => o.value === prev) ? prev : 'manual';
+            });
+        }
+
+        function onKeySourceChange(scope) {
+            const g = KEY_SOURCE_GROUPS[scope];
+            if (!g) return;
+            const sel = document.getElementById(g.select);
+            if (!sel) return;
+            const val = sel.value;
+            if (val === 'manual') return;
+            const item = val === 'generated' ? null : generatedKeyStore[g.algo].find(k => 'key:' + k.id === val);
+            if (!item) {
+                setStatus(g.status, `错误：尚未在「密钥对生成」页生成 ${g.algo} 密钥对，请先前往该页申请`, 'error');
+                sel.value = 'manual';
+                return;
+            }
+            const pubEl = document.getElementById(g.pub);
+            const privEl = document.getElementById(g.priv);
+            if (pubEl) pubEl.value = item.pub;
+            if (privEl) privEl.value = item.priv;
+            setStatus(g.status, `已复用「密钥对生成」的 ${g.algo} 密钥 ${item.label}`, 'success');
+        }
+
+        function syncKeySourceOnClear(ids) {
+            const cleared = new Set(ids.split(',').map(s => s.trim()));
+            Object.values(KEY_SOURCE_GROUPS).forEach(g => {
+                if (cleared.has(g.pub) || cleared.has(g.priv)) {
+                    const sel = document.getElementById(g.select);
+                    if (sel) sel.value = 'manual';
+                }
+            });
         }
 
         function clearFileField(inputId, infoId, btnId, resultId) {
@@ -92,7 +172,8 @@ gJlaASqD
             if (info) info.textContent = '未选择文件';
             const btn = document.getElementById(btnId);
             if (btn) btn.disabled = true;
-            if (resultId) clearFields(resultId + ',' + (resultId === 'md5-file-result' ? 'md5-error' : 'sm3-error'));
+            if (inputId === 'hash-file') hashSelectedFile = null;
+            if (resultId) clearFields(resultId + (resultId === 'hash-file-result' ? ',hash-error' : ''));
         }
 
         function clearFileToBase64() {
@@ -164,6 +245,7 @@ gJlaASqD
                 el.classList.remove('is-error', 'is-success');
                 if (el.classList.contains('error-text')) el.hidden = true;
             });
+            syncKeySourceOnClear(ids);
         }
 
         function clearOutput(panelId) {
@@ -171,12 +253,6 @@ gJlaASqD
             if (!panel) return;
             panel.querySelectorAll('textarea').forEach(t => { t.value = ''; });
             panel.hidden = true;
-        }
-
-        function fillResultToInput(fromId, toId) {
-            const from = document.getElementById(fromId);
-            const to = document.getElementById(toId);
-            if (from && to) to.value = from.value !== undefined ? from.value : from.textContent;
         }
 
         // RSA密钥对生成
@@ -373,8 +449,11 @@ gJlaASqD
 
                     const pubDer = pubSPKI(n, e);
                     const privDer = privPKCS8(privPKCS1(n, e, d, P, Q, dp, dq, qinv));
-                    document.getElementById('rsa-pub-pem').value = toPem(pubDer, 'PUBLIC KEY');
-                    document.getElementById('rsa-priv-pem').value = toPem(privDer, 'PRIVATE KEY');
+                    const pubPem = toPem(pubDer, 'PUBLIC KEY');
+                    const privPem = toPem(privDer, 'PRIVATE KEY');
+                    document.getElementById('rsa-pub-pem').value = pubPem;
+                    document.getElementById('rsa-priv-pem').value = privPem;
+                    recordGeneratedKeys('RSA', pubPem, privPem);
 
                     showInlineError('rsa-error', '');
                     document.getElementById('rsa-key-result').hidden = false;
@@ -525,7 +604,7 @@ gJlaASqD
                 const pubText = document.getElementById('sm2-sign-public-key').value;
                 if (!privText) throw new Error('请先输入SM2私钥');
                 if (!pubText) throw new Error('SM2签名需要公钥参与 ZA 计算，请填写公钥');
-                if (!msg) throw new Error('请输入待签名消息');
+                if (!msg) throw new Error('请输入签名原文');
 
                 const priv = _sm2NormPriv(privText);
                 const pub = _sm2NormPub(pubText);
@@ -679,8 +758,11 @@ gJlaASqD
                 document.getElementById('sm2-pub-x').value = X;
                 document.getElementById('sm2-pub-y').value = Y;
 
-                document.getElementById('sm2-pub-pem').value = sm2PubPem(pub);
-                document.getElementById('sm2-priv-pem').value = sm2PrivPem(priv, pub);
+                const pubPem = sm2PubPem(pub);
+                const privPem = sm2PrivPem(priv, pub);
+                document.getElementById('sm2-pub-pem').value = pubPem;
+                document.getElementById('sm2-priv-pem').value = privPem;
+                recordGeneratedKeys('SM2', pubPem, privPem);
 
                 showInlineError('sm2-error', '');
                 document.getElementById('sm2-key-result').hidden = false;
@@ -1117,7 +1199,7 @@ gJlaASqD
                 const enc = document.getElementById('sm2-output-encoding').value;
 
                 const pk = _sm2NormPub(publicKeyText);
-                const hexRaw = sm2.doEncrypt(plaintext, pk, mode);   // sm-crypto 输出，无04
+                const hexRaw = sm2.doEncrypt(plaintext, pk, mode);   // 原生输出，无04
                 const hexStd = '04' + hexRaw;                        // 国标格式，带04
 
                 document.getElementById('sm2-ciphertext').value =
@@ -1232,7 +1314,7 @@ gJlaASqD
                 const msg = document.getElementById('rsa-sign-msg').value;
                 const privText = document.getElementById('rsa-sign-private-key').value;
                 if (!privText) throw new Error('请先输入RSA私钥');
-                if (!msg) throw new Error('请输入待签名消息');
+                if (!msg) throw new Error('请输入签名原文');
 
                 const k = _rsaKey(privText);
                 if (!k.d) throw new Error('这是公钥，签名需要私钥');
@@ -1319,50 +1401,108 @@ gJlaASqD
         }
         
 
-        let currentMD5 = '';
-        let currentSM3 = '';
+        const HASH_ALG_META = {
+            sha256: {name: 'SHA-256'},
+            sha512: {name: 'SHA-512'},
+            md5: {name: 'MD5'},
+            sm3: {name: 'SM3'}
+        };
+        const HMAC_ALG_META = {
+            sha256: {name: 'HMAC-SHA256'},
+            sm3: {name: 'HMAC-SM3'}
+        };
+        let hashSelectedFile = null;
 
-        // 计算MD5
-        function calculateMD5() {
-            const input = document.getElementById("md5-data").value;
-            showInlineError('md5-error', '');
+        function hashSwitchAlg() {
+            const alg = document.getElementById('hash-alg').value;
+            const meta = HASH_ALG_META[alg] || HASH_ALG_META.sha256;
+            document.getElementById('hash-data').placeholder = '请输入要计算 ' + meta.name + ' 的文本';
+            document.getElementById('hash-btn').textContent = '计算 ' + meta.name;
+            document.getElementById('hash-result').textContent = '文本 ' + meta.name + ' 结果';
+            showInlineError('hash-error', '');
+        }
+
+        function hashFileSwitchAlg() {
+            const alg = document.getElementById('hash-file-alg').value;
+            const meta = HASH_ALG_META[alg] || HASH_ALG_META.sha256;
+            document.getElementById('hash-file-btn').textContent = '计算文件 ' + meta.name;
+            document.getElementById('hash-file-result').textContent = '文件 ' + meta.name + ' 结果';
+            showInlineError('hash-error', '');
+        }
+
+        // 计算文本摘要（SHA-256 / SHA-512 / MD5 / SM3）
+        function calculateHash() {
+            const alg = document.getElementById('hash-alg').value;
+            const meta = HASH_ALG_META[alg] || HASH_ALG_META.sha256;
+            const input = document.getElementById('hash-data').value;
+            showInlineError('hash-error', '');
             if (!input) {
-                showInlineError('md5-error', '请输入要计算 MD5 的文本');
+                showInlineError('hash-error', '请输入要计算 ' + meta.name + ' 的文本');
                 return;
             }
-
             try {
-                const md5Hash = md5(input);
-                const md5Hash16 = md5Hash.substring(8, 24);
-                const md5Formats = `32位 MD5 小写:
-${md5Hash}
-
-32位 MD5 大写:
-${md5Hash.toUpperCase()}
-
-16位 MD5 小写:
-${md5Hash16}
-
-16位 MD5 大写:
-${md5Hash16.toUpperCase()}`;
-
-                currentMD5 = md5Formats;
-                document.getElementById("md5-result").textContent =
-                    `MD5 哈希值:\n\n${md5Formats}\n\n输入文本: ${input}\n字符数: ${input.length}`;
+                const bytes = PKI.digest.digest(alg, input);
+                const hex = PKI.util.bytesToHex(bytes);
+                const lines = [
+                    [meta.name + ' 十六进制小写:\n', hex],
+                    [meta.name + ' 十六进制大写:\n', hex.toUpperCase()],
+                    [meta.name + ' Base64:\n', PKI.util.bytesToBase64(bytes)]
+                ];
+                if (alg === 'md5') {
+                    const hex16 = hex.substring(8, 24);
+                    lines.push(['16位 MD5 小写:\n', hex16], ['16位 MD5 大写:\n', hex16.toUpperCase()]);
+                }
+                const formats = lines.map(pair => pair[0] + pair[1]).join('\n\n');
+                document.getElementById('hash-result').textContent =
+                    meta.name + ' 哈希值:\n\n' + formats + '\n\n输入文本: ' + input + '\n字符数: ' + input.length;
             } catch (e) {
-                showInlineError('md5-error', 'MD5 计算失败: ' + e.message);
+                showInlineError('hash-error', meta.name + ' 计算失败: ' + e.message);
             }
         }
-        // 处理MD5文件选择
-        function handleFileSelect(input) {
-            const file = input.files[0];
-            if (!file) return;
 
-            selectedFile = file;
-            document.getElementById('md5-file-info').textContent =
-                `${file.name} (${formatFileSize(file.size)})`;
-            document.getElementById('md5-calc-btn').disabled = false;
-            showInlineError('md5-error', '');
+        // 计算 HMAC（HMAC-SHA256 / HMAC-SM3）
+        function hmacSwitchAlg() {
+            const alg = document.getElementById('hmac-alg').value;
+            const meta = HMAC_ALG_META[alg] || HMAC_ALG_META.sha256;
+            document.getElementById('hmac-btn').textContent = '计算 ' + meta.name;
+            document.getElementById('hmac-result').textContent = meta.name + ' 结果';
+            showInlineError('hmac-error', '');
+        }
+
+        function calculateHMAC() {
+            const alg = document.getElementById('hmac-alg').value;
+            const meta = HMAC_ALG_META[alg] || HMAC_ALG_META.sha256;
+            const key = document.getElementById('hmac-key').value;
+            const msg = document.getElementById('hmac-data').value;
+            showInlineError('hmac-error', '');
+            if (!key) {
+                showInlineError('hmac-error', '请输入 HMAC 密钥');
+                return;
+            }
+            if (!msg) {
+                showInlineError('hmac-error', '请输入要计算 HMAC 的文本');
+                return;
+            }
+            try {
+                const bytes = PKI.digest.hmac(alg, PKI.util.utf8ToBytes(key), PKI.util.utf8ToBytes(msg));
+                const hex = PKI.util.bytesToHex(bytes);
+                document.getElementById('hmac-result').textContent =
+                    meta.name + ' 结果:\n\n密钥: ' + key + '\n\n' +
+                    meta.name + ' 十六进制小写:\n' + hex + '\n\n' +
+                    meta.name + ' 十六进制大写:\n' + hex.toUpperCase() + '\n\n' +
+                    meta.name + ' Base64:\n' + PKI.util.bytesToBase64(bytes) + '\n\n' +
+                    '输入文本: ' + msg + '\n字符数: ' + msg.length;
+            } catch (e) {
+                showInlineError('hmac-error', meta.name + ' 计算失败: ' + e.message);
+            }
+        }
+        // 处理摘要文件选择
+        function handleHashFileSelect(input) {
+            hashSelectedFile = input.files[0] || null;
+            document.getElementById('hash-file-info').textContent =
+                hashSelectedFile ? hashSelectedFile.name + ' (' + formatFileSize(hashSelectedFile.size) + ')' : '未选择文件';
+            document.getElementById('hash-file-btn').disabled = !hashSelectedFile;
+            showInlineError('hash-error', '');
         }
         // 格式化文件大小
         function formatFileSize(bytes) {
@@ -1373,174 +1513,52 @@ ${md5Hash16.toUpperCase()}`;
             return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
         }
 
-        // 计算文件MD5
-        function md5Bytes(bytes) {
-            var S = [7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
-                5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
-                4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
-                6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21];
-            var K = [];
-            for (var i = 0; i < 64; i++) K.push(Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296));
-            function add(x, y) {var l = (x & 0xffff) + (y & 0xffff); return ((l >> 16) + (x >> 16) + (y >> 16)) << 16 | (l & 0xffff);}
-            function rol(x, c) {return x << c | x >>> (32 - c);}
-            function F(x, y, z) {return x & y | ~x & z;}
-            function G(x, y, z) {return x & z | y & ~z;}
-            function H(x, y, z) {return x ^ y ^ z;}
-            function I(x, y, z) {return y ^ (x | ~z);}
-            var nBits = bytes.length * 8;
-            var pad = new Uint8Array((((bytes.length + 8) >> 6) + 1) << 6);
-            pad.set(bytes); pad[bytes.length] = 0x80;
-            var dv = new DataView(pad.buffer);
-            dv.setUint32(pad.length - 8, nBits, true); dv.setUint32(pad.length - 4, Math.floor(nBits / 4294967296), true);
-            var w = new Int32Array(pad.length >> 2);
-            for (var j = 0; j < w.length; j++) w[j] = dv.getInt32(j * 4, true);
-            var A = 0x67452301, B = 0xefcdab89, C = 0x98badcfe, D = 0x10325476;
-            for (var k = 0; k < w.length; k += 16) {
-                var a = A, b = B, c = C, d = D;
-                for (var m = 0; m < 64; m++) {
-                    var f, x;
-                    if (m < 16) {f = F(b, c, d); x = w[k + m];}
-                    else if (m < 32) {f = G(b, c, d); x = w[k + (5 * m + 1) % 16];}
-                    else if (m < 48) {f = H(b, c, d); x = w[k + (3 * m + 5) % 16];}
-                    else {f = I(b, c, d); x = w[k + (7 * m) % 16];}
-                    var tmp = d; d = c; c = b;
-                    b = add(b, rol(add(add(a, f), add(x, K[m])), S[m]));
-                    a = tmp;
-                }
-                A = add(A, a); B = add(B, b); C = add(C, c); D = add(D, d);
-            }
-            function hex(n) {var s = ''; for (var p = 0; p < 4; p++)s += ((n >> (p * 8)) & 0xff).toString(16).padStart(2, '0'); return s;}
-            return hex(A) + hex(B) + hex(C) + hex(D);
-        }
-
-
-        function calculateMD5File() {
-            if (!selectedFile) {
-                showInlineError('md5-error', '请先选择文件');
+        // 计算文件摘要
+        function calculateHashFile() {
+            const algEl = document.getElementById('hash-file-alg');
+            const meta = HASH_ALG_META[algEl.value] || HASH_ALG_META.sha256;
+            if (!hashSelectedFile) {
+                showInlineError('hash-error', '请先选择文件');
                 return;
             }
-
-            const resultElement = document.getElementById('md5-file-result');
+            const resultElement = document.getElementById('hash-file-result');
             resultElement.textContent = '计算中...';
-            showInlineError('md5-error', '');
-
+            showInlineError('hash-error', '');
             const reader = new FileReader();
             reader.onload = function (e) {
                 try {
                     const bytes = new Uint8Array(e.target.result);
-                    resultElement.textContent = md5Bytes(bytes);
+                    resultElement.textContent = PKI.util.bytesToHex(PKI.digest.digest(algEl.value, bytes));
                 } catch (error) {
                     resultElement.textContent = '';
-                    showInlineError('md5-error', '计算错误: ' + error.message);
+                    showInlineError('hash-error', meta.name + ' 计算错误: ' + error.message);
                 }
             };
             reader.onerror = function () {
                 resultElement.textContent = '';
-                showInlineError('md5-error', '文件读取错误，请重试');
+                showInlineError('hash-error', '文件读取错误，请重试');
             };
-            reader.readAsArrayBuffer(selectedFile);
-        }
-
-        // 兼容旧调用
-        function showError(message) {
-            showInlineError('md5-error', message);
-        }
-
-        // 复制结果到剪贴板
-        function copyResult(elementId) {
-            copyField(elementId);
-        }
-
-        // 计算文件 SM3
-        let sm3SelectedFile = null;
-
-        function handleSM3FileSelect(input) {
-            sm3SelectedFile = input.files[0] || null;
-            document.getElementById('sm3-file-name').textContent =
-                sm3SelectedFile ? sm3SelectedFile.name + ' (' + formatFileSize(sm3SelectedFile.size) + ')' : '未选择文件';
-            document.getElementById('sm3-calc-btn').disabled = !sm3SelectedFile;
-            showInlineError('sm3-error', '');
-        }
-
-        function calculateSM3File() {
-            if (!sm3SelectedFile) {
-                showInlineError('sm3-error', '请先选择文件');
-                return;
-            }
-
-            const resultElement = document.getElementById('sm3-file-result');
-            resultElement.textContent = '计算中...';
-            showInlineError('sm3-error', '');
-
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                try {
-                    const hash = GMSM.SM3.hash(Array.from(new Uint8Array(e.target.result)));
-                    resultElement.textContent = hash;
-                } catch (error) {
-                    resultElement.textContent = '';
-                    showInlineError('sm3-error', '计算错误: ' + error.message);
-                }
-            };
-            reader.onerror = function () {
-                resultElement.textContent = '';
-                showInlineError('sm3-error', '文件读取错误，请重试');
-            };
-            reader.readAsArrayBuffer(sm3SelectedFile);
-        }
-
-        // 计算 SM3
-        function calculateSM3() {
-            const input = document.getElementById("sm3-data").value;
-            showInlineError('sm3-error', '');
-            if (!input) {
-                showInlineError('sm3-error', '请输入要计算 SM3 的文本');
-                return;
-            }
-
-            try {
-                const sm3Hash = sm3(input);
-
-                const hexToBase64 = (hexString) => {
-                    const byteArray = new Uint8Array(hexString.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
-                    const binaryString = String.fromCharCode.apply(null, byteArray);
-                    return btoa(binaryString);
-                };
-
-                const sm3Base64 = hexToBase64(sm3Hash);
-
-                const sm3Formats = `SM3 十六进制小写:
-${sm3Hash.toLowerCase()}
-
-SM3 十六进制大写:
-${sm3Hash.toUpperCase()}
-
-SM3 Base64:
-${sm3Base64}`;
-
-                currentSM3 = sm3Formats;
-                document.getElementById("sm3-result").textContent =
-                    `SM3 哈希值:
-
-${sm3Formats}
-
-输入文本: ${input}
-字符数: ${input.length}`;
-
-            } catch (e) {
-                showInlineError('sm3-error', 'SM3 计算失败: ' + e.message);
-            }
+            reader.readAsArrayBuffer(hashSelectedFile);
         }
 
 
         // 数据编码
         function doConvEncode() {
-            showInlineError('conv-error', '');
-            document.getElementById('conv-type').value === 'base64' ? doBase64Encode() : doBase16Encode();
+            const label = document.getElementById('conv-type').value === 'base64' ? 'Base64' : 'Hex';
+            if (!document.getElementById('conv-plain').value) {
+                setStatus('conv-status', label + ' 编码失败：请输入要编码的明文', 'error');
+                return;
+            }
+            label === 'Base64' ? doBase64Encode() : doBase16Encode();
+            setStatus('conv-status', label + ' 编码成功：共 ' + document.getElementById('conv-cipher').value.length + ' 字符，已填入密文框', 'success');
         }
         function doConvDecode() {
-            showInlineError('conv-error', '');
-            document.getElementById('conv-type').value === 'base64' ? doBase64Decode() : doBase16Decode();
+            const label = document.getElementById('conv-type').value === 'base64' ? 'Base64' : 'Hex';
+            if (!document.getElementById('conv-cipher').value.trim()) {
+                setStatus('conv-status', label + ' 解码失败：请输入要解码的密文', 'error');
+                return;
+            }
+            label === 'Base64' ? doBase64Decode() : doBase16Decode();
         }
 
         function convSwitchType() {
@@ -1549,37 +1567,42 @@ ${sm3Formats}
             document.getElementById('conv-title').textContent = label + ' 编解码';
             document.getElementById('conv-btn-encode').textContent = label + '编码';
             document.getElementById('conv-btn-decode').textContent = label + '解码';
-            document.getElementById('conv-result').value = '';
+            document.getElementById('conv-plain').placeholder = '请输入要编码的明文';
+            document.getElementById('conv-cipher').placeholder = '请输入要解码的密文（' + label + '），编码结果也会显示在这里';
+            document.getElementById('conv-cipher').value = '';
+            setStatus('conv-status', '已切换为 ' + label + '，密文已清空');
         }
         // Base64 编码
         function doBase64Encode() {
-            const data = document.getElementById("conv-data").value;
-            document.getElementById("conv-result").value = GMSM.Base64.encode(data);
+            const data = document.getElementById("conv-plain").value;
+            document.getElementById("conv-cipher").value = GMSM.Base64.encode(data);
         }
 
         // Base64 解码
         function doBase64Decode() {
             try {
-                document.getElementById("conv-result").value =
-                    GMSM.Base64.decode(document.getElementById("conv-data").value.trim());
+                const plain = GMSM.Base64.decode(document.getElementById("conv-cipher").value.trim());
+                document.getElementById("conv-plain").value = plain;
+                setStatus('conv-status', 'Base64 解码成功：共 ' + plain.length + ' 字符，已填入明文框', 'success');
             } catch (e) {
-                showInlineError('conv-error', 'Base64 解码失败：' + e.message);
+                setStatus('conv-status', 'Base64 解码失败：' + e.message, 'error');
             }
         }
 
         // Base16 编码
         function doBase16Encode() {
-            const data = document.getElementById("conv-data").value;
-            document.getElementById("conv-result").value = GMSM.Base16.encode(data);
+            const data = document.getElementById("conv-plain").value;
+            document.getElementById("conv-cipher").value = GMSM.Base16.encode(data);
         }
 
         // Base16 解码
         function doBase16Decode() {
             try {
-                document.getElementById("conv-result").value =
-                    GMSM.Base16.decode(document.getElementById("conv-data").value.trim());
+                const plain = GMSM.Base16.decode(document.getElementById("conv-cipher").value.trim());
+                document.getElementById("conv-plain").value = plain;
+                setStatus('conv-status', 'Hex 解码成功：共 ' + plain.length + ' 字符，已填入明文框', 'success');
             } catch (e) {
-                showInlineError('conv-error', 'Hex 解码失败：' + e.message);
+                setStatus('conv-status', 'Hex 解码失败：' + e.message, 'error');
             }
         }
 
@@ -2186,3 +2209,4 @@ ${sm3Formats}
 
 document.getElementById('copyright-year').textContent = new Date().getFullYear();
         applyDefaultKeys();
+        refreshKeySourceSelects();

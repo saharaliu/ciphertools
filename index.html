@@ -143,184 +143,198 @@
         <div class="info"><p>使用各种加密算法对数据进行加密和解密操作。加密结果会自动填入密文框，可直接点击解密验证。</p></div>
         <div class="container">
             <section class="algorithm-card">
-                <h3 class="algorithm-title">AES加密/解密</h3>
+                <h3 class="algorithm-title">对称加密</h3>
                 <div class="field">
-                    <div class="field-head"><label for="aes-plaintext">明文</label><button type="button" class="field-clear" onclick="clearFields('aes-plaintext')">清除</button></div>
-                    <textarea id="aes-plaintext" placeholder="请输入要加密的文本">这是一段测试文本</textarea>
-                </div>
-                <div class="field">
-                    <div class="field-head"><label for="aes-key">密钥 (16/24/32字节)</label><button type="button" class="field-clear" onclick="clearFields('aes-key')">清除</button></div>
-                    <input type="text" id="aes-key" value="0123456789ABCDEF">
-                </div>
-                <div class="field">
-                    <label for="aes-mode">加密模式</label>
-                    <select id="aes-mode" onchange="aesModeChange()">
-                        <option value="CBC">CBC</option>
-                        <option value="ECB">ECB</option>
-                        <option value="CFB">CFB</option>
-                        <option value="OFB">OFB</option>
-                        <option value="CTR">CTR</option>
+                    <label for="sym-alg">加密算法</label>
+                    <select id="sym-alg" onchange="symAlgChange()">
+                        <option value="aes" selected>AES</option>
+                        <option value="sm4">SM4（国密）</option>
                     </select>
                 </div>
-                <div class="field" id="aes-iv-wrap">
-                    <div class="field-head"><label for="aes-iv">初始化向量 (IV，16字节)</label><button type="button" class="field-clear" onclick="clearFields('aes-iv')">清除</button></div>
-                    <input type="text" id="aes-iv" value="1234567890ABCDEF">
-                </div>
-                <div class="action-row">
-                    <button class="btn btn-primary" onclick="aesEncrypt()">AES加密</button>
-                    <button class="btn btn-primary" onclick="aesDecrypt()">AES解密</button>
-                </div>
-                <div class="field">
-                    <div class="field-head"><label for="aes-ciphertext">密文 (Base64)</label><button type="button" class="field-clear" onclick="clearFields('aes-ciphertext')">清除</button></div>
-                    <textarea id="aes-ciphertext" rows="3" placeholder="加密后在此显示；解密时在此粘贴密文"></textarea>
-                </div>
-                <div class="action-row">
-                    <button class="btn btn-ghost btn-sm" onclick="copyField('aes-ciphertext', this)">复制密文</button>
-                    <button class="btn btn-ghost btn-sm" onclick="copyField('aes-plaintext', this)">复制明文</button>
-                    <button class="btn btn-ghost btn-sm" onclick="clearFields('aes-plaintext,aes-key,aes-iv,aes-ciphertext,aes-result')">清空</button>
-                </div>
-                <div class="result" id="aes-result"></div>
-            </section>
-
-            <section class="algorithm-card">
-                <h3 class="algorithm-title">SM4加密/解密</h3>
-                <div class="field">
-                    <div class="field-head"><label for="sm4-plaintext">明文</label><button type="button" class="field-clear" onclick="clearFields('sm4-plaintext')">清除</button></div>
-                    <textarea id="sm4-plaintext" placeholder="请输入要加密的文本">这是一段SM4测试文本</textarea>
-                </div>
-                <div class="field">
-                    <div class="field-head"><label for="sm4-key">密钥 (32位 hex)</label><button type="button" class="field-clear" onclick="clearFields('sm4-key')">清除</button></div>
-                    <input type="text" id="sm4-key" value="0785acbc9dc8996d629d93dcfa0d4b44">
-                </div>
-                <div class="field">
-                    <label for="sm4-mode">模式</label>
-                    <select id="sm4-mode" onchange="sm4ModeChange()">
-                        <option value="cbc">CBC</option>
-                        <option value="ecb">ECB</option>
-                    </select>
-                </div>
-                <div class="field" id="sm4-iv-wrap">
-                    <div class="field-head"><label for="sm4-iv">初始化向量 (IV，32位 hex)</label><button type="button" class="field-clear" onclick="clearFields('sm4-iv')">清除</button></div>
-                    <input type="text" id="sm4-iv" value="9fd694ff9758a25c2064d5c09ec9ae1c">
-                </div>
-                <div class="action-row">
-                    <button class="btn btn-primary" onclick="sm4Encrypt()">SM4加密</button>
-                    <button class="btn btn-primary" onclick="sm4Decrypt()">SM4解密</button>
-                </div>
-                <div class="field">
-                    <div class="field-head"><label for="sm4-ciphertext">密文 (hex)</label><button type="button" class="field-clear" onclick="clearFields('sm4-ciphertext')">清除</button></div>
-                    <textarea id="sm4-ciphertext" rows="3" placeholder="加密后在此显示；解密时在此粘贴密文"></textarea>
-                </div>
-                <div class="action-row">
-                    <button class="btn btn-ghost btn-sm" onclick="copyField('sm4-ciphertext', this)">复制密文</button>
-                    <button class="btn btn-ghost btn-sm" onclick="copyField('sm4-plaintext', this)">复制明文</button>
-                    <button class="btn btn-ghost btn-sm" onclick="clearFields('sm4-plaintext,sm4-key,sm4-iv,sm4-ciphertext,sm4-result')">清空</button>
-                </div>
-                <div class="result" id="sm4-result"></div>
-            </section>
-
-            <section class="algorithm-card">
-                <h3 class="algorithm-title">RSA加密/解密</h3>
-                <div class="field">
-                    <div class="field-head"><label for="rsa-crypt-data">明文</label><button type="button" class="field-clear" onclick="clearFields('rsa-crypt-data')">清除</button></div>
-                    <textarea id="rsa-crypt-data" placeholder="请输入要加密的文本">这是一段RSA测试文本</textarea>
-                </div>
-                <div class="field">
-                    <label for="rsa-crypt-key-source">密钥来源</label>
-                    <select id="rsa-crypt-key-source" onchange="onKeySourceChange('rsa-crypt')">
-                        <option value="manual">手动输入 / 默认演示密钥</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <div class="field-head"><label for="rsa-public-key">公钥（PEM / 合并 n,e / 模数文本）</label><button type="button" class="field-clear" onclick="clearFields('rsa-public-key')">清除</button></div>
-                    <textarea id="rsa-public-key" placeholder="请输入RSA公钥" oninput="rsaUpdateCryptLimit()"></textarea>
-                </div>
-                <p class="hint-sm" id="rsa-crypt-limit">RSA PKCS#1 v1.5 单次加密明文上限 = 模长（字节）− 11（1024 位≈117 字节，2048 位≈245 字节，4096 位≈501 字节）；超长文本请先使用 AES / SM4 加密。</p>
-                <div class="field">
-                    <div class="field-head"><label for="rsa-private-key">私钥（PEM / 合并 n,d,... / 模数文本）</label><button type="button" class="field-clear" onclick="clearFields('rsa-private-key')">清除</button></div>
-                    <textarea id="rsa-private-key" placeholder="请输入RSA私钥"></textarea>
-                </div>
-                <div class="action-row">
-                    <button class="btn btn-primary" onclick="rsaEncrypt()">RSA加密</button>
-                    <button class="btn btn-primary" onclick="rsaDecrypt()">RSA解密</button>
-                </div>
-                <div class="field">
-                    <div class="field-head"><label for="rsa-ciphertext">密文（标准 Base64 / Hex / 十进制）</label><button type="button" class="field-clear" onclick="clearFields('rsa-ciphertext')">清除</button></div>
-                    <textarea id="rsa-ciphertext" rows="3" placeholder="加密后在此显示；解密时在此粘贴密文"></textarea>
-                </div>
-                <details>
-                    <summary>原生格式（十进制大整数）</summary>
+                <div id="sym-aes-panel">
                     <div class="field">
-                        <label for="rsa-ciphertext-native">原生密文</label>
-                        <textarea id="rsa-ciphertext-native" rows="3" readonly></textarea>
+                        <div class="field-head"><label for="aes-plaintext">明文</label><button type="button" class="field-clear" onclick="clearFields('aes-plaintext')">清除</button></div>
+                        <textarea id="aes-plaintext" placeholder="请输入要加密的文本">这是一段测试文本</textarea>
                     </div>
-                </details>
-                <div class="action-row">
-                    <button class="btn btn-ghost btn-sm" onclick="copyField('rsa-ciphertext', this)">复制密文</button>
-                    <button class="btn btn-ghost btn-sm" onclick="copyField('rsa-crypt-data', this)">复制明文</button>
-                    <button class="btn btn-ghost btn-sm" onclick="clearFields('rsa-crypt-data,rsa-public-key,rsa-private-key,rsa-ciphertext,rsa-ciphertext-native,rsa-result')">清空</button>
-                    <button class="btn btn-ghost btn-sm" onclick="restoreDefaultKeys('rsa')">恢复默认密钥</button>
+                    <div class="field">
+                        <div class="field-head"><label for="aes-key">密钥 (16/24/32字节)</label><button type="button" class="field-clear" onclick="clearFields('aes-key')">清除</button></div>
+                        <input type="text" id="aes-key" value="0123456789ABCDEF">
+                    </div>
+                    <div class="field">
+                        <label for="aes-mode">加密模式</label>
+                        <select id="aes-mode" onchange="aesModeChange()">
+                            <option value="CBC">CBC</option>
+                            <option value="ECB">ECB</option>
+                            <option value="CFB">CFB</option>
+                            <option value="OFB">OFB</option>
+                            <option value="CTR">CTR</option>
+                        </select>
+                    </div>
+                    <div class="field" id="aes-iv-wrap">
+                        <div class="field-head"><label for="aes-iv">初始化向量 (IV，16字节)</label><button type="button" class="field-clear" onclick="clearFields('aes-iv')">清除</button></div>
+                        <input type="text" id="aes-iv" value="1234567890ABCDEF">
+                    </div>
+                    <div class="action-row">
+                        <button class="btn btn-primary" onclick="aesEncrypt()">AES加密</button>
+                        <button class="btn btn-primary" onclick="aesDecrypt()">AES解密</button>
+                    </div>
+                    <div class="field">
+                        <div class="field-head"><label for="aes-ciphertext">密文 (Base64)</label><button type="button" class="field-clear" onclick="clearFields('aes-ciphertext')">清除</button></div>
+                        <textarea id="aes-ciphertext" rows="3" placeholder="加密后在此显示；解密时在此粘贴密文"></textarea>
+                    </div>
+                    <div class="action-row">
+                        <button class="btn btn-ghost btn-sm" onclick="copyField('aes-ciphertext', this)">复制密文</button>
+                        <button class="btn btn-ghost btn-sm" onclick="copyField('aes-plaintext', this)">复制明文</button>
+                        <button class="btn btn-ghost btn-sm" onclick="clearFields('aes-plaintext,aes-key,aes-iv,aes-ciphertext,aes-result')">清空</button>
+                    </div>
+                    <div class="result" id="aes-result"></div>
                 </div>
-                <div class="result" id="rsa-result"></div>
+                <div id="sym-sm4-panel" hidden>
+                    <div class="field">
+                        <div class="field-head"><label for="sm4-plaintext">明文</label><button type="button" class="field-clear" onclick="clearFields('sm4-plaintext')">清除</button></div>
+                        <textarea id="sm4-plaintext" placeholder="请输入要加密的文本">这是一段SM4测试文本</textarea>
+                    </div>
+                    <div class="field">
+                        <div class="field-head"><label for="sm4-key">密钥 (32位 hex)</label><button type="button" class="field-clear" onclick="clearFields('sm4-key')">清除</button></div>
+                        <input type="text" id="sm4-key" value="0785acbc9dc8996d629d93dcfa0d4b44">
+                    </div>
+                    <div class="field">
+                        <label for="sm4-mode">模式</label>
+                        <select id="sm4-mode" onchange="sm4ModeChange()">
+                            <option value="cbc">CBC</option>
+                            <option value="ecb">ECB</option>
+                        </select>
+                    </div>
+                    <div class="field" id="sm4-iv-wrap">
+                        <div class="field-head"><label for="sm4-iv">初始化向量 (IV，32位 hex)</label><button type="button" class="field-clear" onclick="clearFields('sm4-iv')">清除</button></div>
+                        <input type="text" id="sm4-iv" value="9fd694ff9758a25c2064d5c09ec9ae1c">
+                    </div>
+                    <div class="action-row">
+                        <button class="btn btn-primary" onclick="sm4Encrypt()">SM4加密</button>
+                        <button class="btn btn-primary" onclick="sm4Decrypt()">SM4解密</button>
+                    </div>
+                    <div class="field">
+                        <div class="field-head"><label for="sm4-ciphertext">密文 (hex)</label><button type="button" class="field-clear" onclick="clearFields('sm4-ciphertext')">清除</button></div>
+                        <textarea id="sm4-ciphertext" rows="3" placeholder="加密后在此显示；解密时在此粘贴密文"></textarea>
+                    </div>
+                    <div class="action-row">
+                        <button class="btn btn-ghost btn-sm" onclick="copyField('sm4-ciphertext', this)">复制密文</button>
+                        <button class="btn btn-ghost btn-sm" onclick="copyField('sm4-plaintext', this)">复制明文</button>
+                        <button class="btn btn-ghost btn-sm" onclick="clearFields('sm4-plaintext,sm4-key,sm4-iv,sm4-ciphertext,sm4-result')">清空</button>
+                    </div>
+                    <div class="result" id="sm4-result"></div>
+                </div>
             </section>
 
             <section class="algorithm-card">
-                <h3 class="algorithm-title">SM2加密/解密</h3>
+                <h3 class="algorithm-title">非对称加密</h3>
                 <div class="field">
-                    <div class="field-head"><label for="sm2-crypt-data">明文</label><button type="button" class="field-clear" onclick="clearFields('sm2-crypt-data')">清除</button></div>
-                    <textarea id="sm2-crypt-data" placeholder="请输入要加密的文本">这是一段SM2测试文本</textarea>
-                </div>
-                <div class="field">
-                    <label for="sm2-crypt-key-source">密钥来源</label>
-                    <select id="sm2-crypt-key-source" onchange="onKeySourceChange('sm2-crypt')">
-                        <option value="manual">手动输入 / 默认演示密钥</option>
+                    <label for="asym-alg">加密算法</label>
+                    <select id="asym-alg" onchange="asymAlgChange()">
+                        <option value="rsa" selected>RSA</option>
+                        <option value="sm2">SM2（国密）</option>
                     </select>
                 </div>
-                <div class="field">
-                    <div class="field-head"><label for="sm2-public-key">公钥（PEM / hex）</label><button type="button" class="field-clear" onclick="clearFields('sm2-public-key')">清除</button></div>
-                    <textarea id="sm2-public-key" placeholder="请输入SM2公钥"></textarea>
-                </div>
-                <div class="field">
-                    <div class="field-head"><label for="sm2-private-key">私钥（PEM / hex）</label><button type="button" class="field-clear" onclick="clearFields('sm2-private-key')">清除</button></div>
-                    <textarea id="sm2-private-key" placeholder="请输入SM2私钥"></textarea>
-                </div>
-                <div class="field">
-                    <label for="sm2-cipher-mode">密文顺序（仅加密）</label>
-                    <select id="sm2-cipher-mode">
-                        <option value="1" selected>C1C3C2（国标 GM/T 0009，推荐）</option>
-                        <option value="0">C1C2C3（旧版/部分工具）</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label for="sm2-output-encoding">输出编码（仅加密）</label>
-                    <select id="sm2-output-encoding">
-                        <option value="base64" selected>Base64</option>
-                        <option value="hex">Hex</option>
-                    </select>
-                </div>
-                <p class="hint-sm">以上两项仅作用于加密输出；解密时自动识别密文顺序（C1C3C2 / C1C2C3）与编码（Base64 / Hex）。</p>
-                <div class="action-row">
-                    <button class="btn btn-primary" onclick="sm2Encrypt()">SM2加密</button>
-                    <button class="btn btn-primary" onclick="sm2Decrypt()">SM2解密</button>
-                </div>
-                <div class="field">
-                    <div class="field-head"><label for="sm2-ciphertext">密文（Base64 / Hex）</label><button type="button" class="field-clear" onclick="clearFields('sm2-ciphertext')">清除</button></div>
-                    <textarea id="sm2-ciphertext" rows="3" placeholder="加密后在此显示；解密时在此粘贴密文"></textarea>
-                </div>
-                <details>
-                    <summary>SM2 原生格式（Hex）</summary>
+                <div id="asym-rsa-panel">
                     <div class="field">
-                        <label for="sm2-ciphertext-native">原生密文</label>
-                        <textarea id="sm2-ciphertext-native" rows="3" readonly></textarea>
+                        <div class="field-head"><label for="rsa-crypt-data">明文</label><button type="button" class="field-clear" onclick="clearFields('rsa-crypt-data')">清除</button></div>
+                        <textarea id="rsa-crypt-data" placeholder="请输入要加密的文本">这是一段RSA测试文本</textarea>
                     </div>
-                </details>
-                <div class="action-row">
-                    <button class="btn btn-ghost btn-sm" onclick="copyField('sm2-ciphertext', this)">复制密文</button>
-                    <button class="btn btn-ghost btn-sm" onclick="copyField('sm2-crypt-data', this)">复制明文</button>
-                    <button class="btn btn-ghost btn-sm" onclick="clearFields('sm2-crypt-data,sm2-public-key,sm2-private-key,sm2-ciphertext,sm2-ciphertext-native,sm2-result')">清空</button>
-                    <button class="btn btn-ghost btn-sm" onclick="restoreDefaultKeys('sm2')">恢复默认密钥</button>
+                    <div class="field">
+                        <label for="rsa-crypt-key-source">密钥来源</label>
+                        <select id="rsa-crypt-key-source" onchange="onKeySourceChange('rsa-crypt')">
+                            <option value="manual">手动输入 / 默认演示密钥</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <div class="field-head"><label for="rsa-public-key">公钥（PEM / 合并 n,e / 模数文本）</label><button type="button" class="field-clear" onclick="clearFields('rsa-public-key')">清除</button></div>
+                        <textarea id="rsa-public-key" placeholder="请输入RSA公钥" oninput="rsaUpdateCryptLimit()"></textarea>
+                    </div>
+                    <p class="hint-sm" id="rsa-crypt-limit">RSA PKCS#1 v1.5 单次加密明文上限 = 模长（字节）− 11（1024 位≈117 字节，2048 位≈245 字节，4096 位≈501 字节）；超长文本请先使用 AES / SM4 加密。</p>
+                    <div class="field">
+                        <div class="field-head"><label for="rsa-private-key">私钥（PEM / 合并 n,d,... / 模数文本）</label><button type="button" class="field-clear" onclick="clearFields('rsa-private-key')">清除</button></div>
+                        <textarea id="rsa-private-key" placeholder="请输入RSA私钥"></textarea>
+                    </div>
+                    <div class="action-row">
+                        <button class="btn btn-primary" onclick="rsaEncrypt()">RSA加密</button>
+                        <button class="btn btn-primary" onclick="rsaDecrypt()">RSA解密</button>
+                    </div>
+                    <div class="field">
+                        <div class="field-head"><label for="rsa-ciphertext">密文（标准 Base64 / Hex / 十进制）</label><button type="button" class="field-clear" onclick="clearFields('rsa-ciphertext')">清除</button></div>
+                        <textarea id="rsa-ciphertext" rows="3" placeholder="加密后在此显示；解密时在此粘贴密文"></textarea>
+                    </div>
+                    <details>
+                        <summary>原生格式（十进制大整数）</summary>
+                        <div class="field">
+                            <label for="rsa-ciphertext-native">原生密文</label>
+                            <textarea id="rsa-ciphertext-native" rows="3" readonly></textarea>
+                        </div>
+                    </details>
+                    <div class="action-row">
+                        <button class="btn btn-ghost btn-sm" onclick="copyField('rsa-ciphertext', this)">复制密文</button>
+                        <button class="btn btn-ghost btn-sm" onclick="copyField('rsa-crypt-data', this)">复制明文</button>
+                        <button class="btn btn-ghost btn-sm" onclick="clearFields('rsa-crypt-data,rsa-public-key,rsa-private-key,rsa-ciphertext,rsa-ciphertext-native,rsa-result')">清空</button>
+                        <button class="btn btn-ghost btn-sm" onclick="restoreDefaultKeys('rsa')">恢复默认密钥</button>
+                    </div>
+                    <div class="result" id="rsa-result"></div>
                 </div>
-                <div class="result" id="sm2-result"></div>
+                <div id="asym-sm2-panel" hidden>
+                    <div class="field">
+                        <div class="field-head"><label for="sm2-crypt-data">明文</label><button type="button" class="field-clear" onclick="clearFields('sm2-crypt-data')">清除</button></div>
+                        <textarea id="sm2-crypt-data" placeholder="请输入要加密的文本">这是一段SM2测试文本</textarea>
+                    </div>
+                    <div class="field">
+                        <label for="sm2-crypt-key-source">密钥来源</label>
+                        <select id="sm2-crypt-key-source" onchange="onKeySourceChange('sm2-crypt')">
+                            <option value="manual">手动输入 / 默认演示密钥</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <div class="field-head"><label for="sm2-public-key">公钥（PEM / hex）</label><button type="button" class="field-clear" onclick="clearFields('sm2-public-key')">清除</button></div>
+                        <textarea id="sm2-public-key" placeholder="请输入SM2公钥"></textarea>
+                    </div>
+                    <div class="field">
+                        <div class="field-head"><label for="sm2-private-key">私钥（PEM / hex）</label><button type="button" class="field-clear" onclick="clearFields('sm2-private-key')">清除</button></div>
+                        <textarea id="sm2-private-key" placeholder="请输入SM2私钥"></textarea>
+                    </div>
+                    <div class="field">
+                        <label for="sm2-cipher-mode">密文顺序（仅加密）</label>
+                        <select id="sm2-cipher-mode">
+                            <option value="1" selected>C1C3C2（国标 GM/T 0009，推荐）</option>
+                            <option value="0">C1C2C3（旧版/部分工具）</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="sm2-output-encoding">输出编码（仅加密）</label>
+                        <select id="sm2-output-encoding">
+                            <option value="base64" selected>Base64</option>
+                            <option value="hex">Hex</option>
+                        </select>
+                    </div>
+                    <p class="hint-sm">以上两项仅作用于加密输出；解密时自动识别密文顺序（C1C3C2 / C1C2C3）与编码（Base64 / Hex）。</p>
+                    <div class="action-row">
+                        <button class="btn btn-primary" onclick="sm2Encrypt()">SM2加密</button>
+                        <button class="btn btn-primary" onclick="sm2Decrypt()">SM2解密</button>
+                    </div>
+                    <div class="field">
+                        <div class="field-head"><label for="sm2-ciphertext">密文（Base64 / Hex）</label><button type="button" class="field-clear" onclick="clearFields('sm2-ciphertext')">清除</button></div>
+                        <textarea id="sm2-ciphertext" rows="3" placeholder="加密后在此显示；解密时在此粘贴密文"></textarea>
+                    </div>
+                    <details>
+                        <summary>SM2 原生格式（Hex）</summary>
+                        <div class="field">
+                            <label for="sm2-ciphertext-native">原生密文</label>
+                            <textarea id="sm2-ciphertext-native" rows="3" readonly></textarea>
+                        </div>
+                    </details>
+                    <div class="action-row">
+                        <button class="btn btn-ghost btn-sm" onclick="copyField('sm2-ciphertext', this)">复制密文</button>
+                        <button class="btn btn-ghost btn-sm" onclick="copyField('sm2-crypt-data', this)">复制明文</button>
+                        <button class="btn btn-ghost btn-sm" onclick="clearFields('sm2-crypt-data,sm2-public-key,sm2-private-key,sm2-ciphertext,sm2-ciphertext-native,sm2-result')">清空</button>
+                        <button class="btn btn-ghost btn-sm" onclick="restoreDefaultKeys('sm2')">恢复默认密钥</button>
+                    </div>
+                    <div class="result" id="sm2-result"></div>
+                </div>
             </section>
         </div>
     </div>

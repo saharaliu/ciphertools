@@ -586,6 +586,134 @@ gJlaASqD
             return bytesToHex(new Uint8Array([0x30, body.length, ...body]));
         }
 
+        // DER(hex) → 裸 R||S(128 hex)，同时校验 DER 结构
+        function _sm2DerToRaw(derHex) {
+            const bytes = hexToBytes(derHex);
+            let pos = 0;
+            const readLen = () => {
+                if (pos >= bytes.length) throw new Error('DER 长度越界');
+                let len = bytes[pos++];
+                if (len & 0x80) {
+                    const n = len & 0x7f;
+                    if (n === 0 || n > 4) throw new Error('DER 长度字段非法');
+                    len = 0;
+                    for (let i = 0; i < n; i++) len = (len << 8) | bytes[pos++];
+                }
+                return len;
+            };
+            if (bytes.length < 8 || bytes[pos++] !== 0x30) throw new Error('SM2 签名不是合法 DER（缺少 SEQUENCE）');
+            const seqLen = readLen();
+            if (pos + seqLen !== bytes.length) throw new Error('SM2 签名 DER 长度不一致');
+            const readInt = () => {
+                if (pos >= bytes.length || bytes[pos++] !== 0x02) throw new Error('SM2 签名 DER 缺少 INTEGER');
+                const len = readLen();
+                if (len === 0 || pos + len > bytes.length) throw new Error('SM2 签名 DER 整数长度非法');
+                let v = bytes.slice(pos, pos + len);
+                pos += len;
+                while (v.length > 1 && v[0] === 0) v = v.slice(1);
+                if (v.length > 32) throw new Error('SM2 签名 DER 整数超出 32 字节');
+                const out = new Uint8Array(32);
+                out.set(v, 32 - v.length);
+                return bytesToHex(out);
+            };
+            const r = readInt();
+            const s = readInt();
+            if (pos !== bytes.length) throw new Error('SM2 签名 DER 末尾存在冗余数据');
+            return r + s;
+        }
+
+        function sigFmtAlgChange() {
+            const isSm2 = document.getElementById('sigfmt-alg').value === 'sm2';
+            ['sigfmt-in-fmt', 'sigfmt-out-fmt'].forEach(id => {
+                const sel = document.getElementById(id);
+                if (!sel) return;
+                Array.from(sel.options).forEach(o => { if (o.value === 'raw') o.disabled = !isSm2; });
+                if (!isSm2 && sel.value === 'raw') sel.value = 'base64';
+            });
+            const hint = document.getElementById('sigfmt-hint');
+            if (hint) hint.textContent = isSm2
+                ? 'SM2 签名支持 DER ↔ 裸 R||S（128 位 hex）以及 Base64 ↔ Hex 互转。'
+                : 'RSA 签名支持 Base64 ↔ Hex 互转，不支持裸 R||S 格式。';
+            document.getElementById('sigfmt-input').placeholder = isSm2
+                ? '粘贴 SM2 签名：Base64 / Hex（DER）/ 裸 R||S（128 位 hex）...'
+                : '粘贴 RSA 签名：Base64 / Hex...';
+            document.getElementById('sigfmt-output').value = '';
+            setStatus('sigfmt-status', isSm2 ? '等待转换 SM2 签名（DER ↔ 裸 R||S、Base64 ↔ Hex）' : '等待转换 RSA 签名（Base64 ↔ Hex）');
+        }
+
+        function sigFmtConvert() {
+            const alg = document.getElementById('sigfmt-alg').value;
+            const inFmt = document.getElementById('sigfmt-in-fmt').value;
+            const outFmt = document.getElementById('sigfmt-out-fmt').value;
+            const raw = document.getElementById('sigfmt-input').value.trim();
+            const outEl = document.getElementById('sigfmt-output');
+            if (!raw) {
+                setStatus('sigfmt-status', '转换失败：请输入要转换的签名', 'error');
+                return;
+            }
+            try {
+                if (alg === 'rsa') {
+                    if (inFmt === 'raw' || outFmt === 'raw') {
+                        throw new Error('RSA 签名不支持裸 R||S 格式，仅 SM2 可用');
+                    }
+                    const compact = raw.replace(/\s+/g, '');
+                    const hexOnly = compact.replace(/:/g, '');
+                    let bytes;
+                    if (inFmt === 'hex') {
+                        if (!/^[0-9a-fA-F]+$/.test(hexOnly) || hexOnly.length % 2 !== 0) throw new Error('输入不是合法的十六进制签名');
+                        bytes = hexToBytes(hexOnly);
+                    } else if (inFmt === 'base64') {
+                        try { bytes = b64ToBytes(compact); } catch (e) { throw new Error('输入不是合法的 Base64 签名'); }
+                    } else {
+                        bytes = (/^[0-9a-fA-F]+$/.test(hexOnly) && hexOnly.length % 2 === 0)
+                            ? hexToBytes(hexOnly) : b64ToBytes(compact);
+                    }
+                    if (!bytes.length) throw new Error('签名为空');
+                    outEl.value = outFmt === 'hex' ? bytesToHex(bytes) : bytesToB64(bytes);
+                    setStatus('sigfmt-status', 'RSA 签名转换成功：' + bytes.length + ' 字节 → ' + (outFmt === 'hex' ? 'Hex' : 'Base64'), 'success');
+                } else {
+                    const compact = raw.replace(/\s+/g, '');
+                    const isHex = /^[0-9a-fA-F]+$/.test(compact) && compact.length % 2 === 0;
+                    let derHex;
+                    if (inFmt === 'raw') {
+                        if (!isHex || compact.length !== 128) throw new Error('裸 R||S 签名应为 128 位十六进制（64 字节）');
+                        derHex = _sm2RawToDer(compact.toLowerCase());
+                    } else if (inFmt === 'hex') {
+                        if (!isHex) throw new Error('输入不是合法的十六进制签名');
+                        derHex = compact.length === 128 ? _sm2RawToDer(compact.toLowerCase()) : compact.toLowerCase();
+                    } else if (inFmt === 'base64') {
+                        let h;
+                        try { h = bytesToHex(b64ToBytes(compact)); } catch (e) { throw new Error('输入不是合法的 Base64 签名'); }
+                        derHex = h.length === 128 ? _sm2RawToDer(h) : h;
+                    } else if (isHex) {
+                        derHex = compact.length === 128 ? _sm2RawToDer(compact.toLowerCase()) : compact.toLowerCase();
+                    } else {
+                        let h;
+                        try { h = bytesToHex(b64ToBytes(compact)); } catch (e) { throw new Error('签名格式无法识别（既不是 Hex 也不是 Base64）'); }
+                        derHex = h.length === 128 ? _sm2RawToDer(h) : h;
+                    }
+                    const rawHex = _sm2DerToRaw(derHex);
+                    const derBytes = hexToBytes(derHex);
+                    let out, desc;
+                    if (outFmt === 'base64') {
+                        out = bytesToB64(derBytes);
+                        desc = 'Base64（DER，' + derBytes.length + ' 字节）';
+                    } else if (outFmt === 'hex') {
+                        out = derHex;
+                        desc = 'Hex（DER，' + derBytes.length + ' 字节）';
+                    } else {
+                        out = rawHex;
+                        desc = '裸 R||S（64 字节，128 位 hex）';
+                    }
+                    outEl.value = out;
+                    setStatus('sigfmt-status', 'SM2 签名转换成功：' + desc, 'success');
+                }
+            } catch (e) {
+                outEl.value = '';
+                setStatus('sigfmt-status', '转换失败：' + e.message, 'error');
+            }
+        }
+
         // 签名输入嗅探：Base64(DER) / hex(DER) / hex(裸128) / Base64(裸) → 统一 DER hex
         function _sm2SigToDerHex(sigText) {
             const raw = String(sigText).trim().replace(/\s/g, '');
@@ -914,6 +1042,14 @@ gJlaASqD
         // 私钥 PEM(PKCS#8 或裸 ECPrivateKey) → 32字节 hex
 
 
+
+        function signAlgChange() {
+            const alg = document.getElementById('sign-alg').value;
+            const rsaPanel = document.getElementById('sign-rsa-panel');
+            const sm2Panel = document.getElementById('sign-sm2-panel');
+            if (rsaPanel) rsaPanel.hidden = alg !== 'rsa';
+            if (sm2Panel) sm2Panel.hidden = alg !== 'sm2';
+        }
 
         function symAlgChange() {
             const alg = document.getElementById('sym-alg').value;
@@ -2063,20 +2199,53 @@ gJlaASqD
             showInlineError('fmt-error', '');
         }
 
-        //格式化输出
-        function handleJson(input) {
-            return JSON.stringify(JSON.parse(input), null, 2);
-        }
-        function handleYaml(input) {
-            const out = fmtFormatYAML(input);
-            if (typeof out !== 'string') throw new Error('YAML 解析失败');
-            return out;
-        }
-        function handleXml(input) {
-            const out = fmtFormatXML(input);
-            if (typeof out !== 'string') throw new Error('XML 解析失败');
-            return out;
-        }
+        // 数据格式化：格式类型 → 处理方式（首项为默认）
+        const FMT_METHODS = {
+            base64: [
+                {value: 'clean', label: '清洗并校验'},
+                {value: 'urlsafe', label: '转为 URL-safe Base64'},
+                {value: 'strip', label: '仅去空白与非法字符'}
+            ],
+            json: [
+                {value: 'format', label: '格式化（美化缩进）'},
+                {value: 'minify', label: '压缩'},
+                {value: 'validate', label: '语法校验'},
+                {value: 'escape', label: '字符串转义'},
+                {value: 'unescape', label: '字符串反转义'}
+            ],
+            xml: [
+                {value: 'format', label: '格式化（美化缩进）'},
+                {value: 'minify', label: '压缩'},
+                {value: 'validate', label: '语法校验'},
+                {value: 'escape', label: '实体转义'},
+                {value: 'unescape', label: '实体反转义'}
+            ],
+            yaml: [
+                {value: 'format', label: '缩进整理'},
+                {value: 'minify', label: '压缩'},
+                {value: 'validate', label: '语法校验'},
+                {value: 'escape', label: '实体转义'},
+                {value: 'unescape', label: '实体反转义'}
+            ],
+            url: [
+                {value: 'encode', label: 'URL 编码'},
+                {value: 'decode', label: 'URL 解码'}
+            ]
+        };
+        const FMT_PLACEHOLDERS = {
+            base64: '粘贴 Base64 内容（支持 Data URL / URL-safe / 转义）...',
+            json: '粘贴 JSON 内容...',
+            yaml: '粘贴 YAML 内容...',
+            xml: '粘贴 XML 内容...',
+            url: '粘贴要编码或解码的 URL / 文本...'
+        };
+        const FMT_HINTS = {
+            base64: '清洗并校验：去 Data URL 头、空白与非法字符，补 = 并校验；URL-safe 转换会替换 +/ 并去尾部 =。',
+            json: '语法校验会输出根类型与键数/元素数；转义与反转义针对 JSON 字符串字面量。',
+            yaml: '由自研 js/yaml.js 提供：压缩会移除注释、空行与行尾空白（保留块标量内容）；语法校验为轻量校验；实体转义将文本转为 YAML 双引号标量。',
+            xml: '语法校验基于浏览器 DOMParser；实体转义处理 & < > " \'。',
+            url: 'URL 编码使用 encodeURIComponent；解码同时支持 %XX 与 + 表示空格。'
+        };
         // XML 缩进美化（基于浏览器内置 DOMParser）
         function fmtFormatXML(xml) {
             const doc = new DOMParser().parseFromString(xml, 'application/xml');
@@ -2106,35 +2275,147 @@ gJlaASqD
             const escapeXml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             return serialize(doc.documentElement, 0).trimEnd();
         }
-        function handleBase64(input) {
+        // 各处理方式的具体实现
+        function fmtBase64Clean(input) {
             const r = cleanBase64(input);
             if (!r.ok) throw new Error(r.error);
             return r.cleaned;
         }
+        function fmtBase64UrlSafe(input) {
+            return fmtBase64Clean(input).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+        function fmtBase64Strip(input) {
+            let s = String(input).trim();
+            const m = s.match(/^data:[^;]*;base64,([\s\S]+)$/i);
+            if (m) s = m[1];
+            s = s.replace(/\\n/g, '').replace(/\\r/g, '').replace(/\\t/g, '')
+                .replace(/\\\//g, '/').replace(/\\"/g, '"').replace(/\\\\/g, '');
+            return s.replace(/[^A-Za-z0-9+/=_-]/g, '');
+        }
 
-        // 统一执行入口
-        const FMT_HANDLERS = {
-            base64: {name: 'Base64', run: handleBase64},
-            json: {name: 'JSON', run: handleJson},
-            yaml: {name: 'YAML', run: handleYaml},
-            xml: {name: 'XML', run: handleXml},
+        function fmtJsonValidate(input) {
+            const val = JSON.parse(input);
+            const type = Array.isArray(val) ? '数组' : val === null ? 'null' : typeof val;
+            const extra = Array.isArray(val) ? '元素数：' + val.length
+                : (val && typeof val === 'object' ? '键数：' + Object.keys(val).length
+                    : '值：' + String(val).slice(0, 80));
+            return '✓ JSON 语法校验通过\n根类型：' + type + '\n' + extra;
+        }
+        function fmtJsonUnescape(input) {
+            const val = JSON.parse(input);
+            if (typeof val !== 'string') throw new Error('输入不是 JSON 字符串字面量（需用双引号包裹）');
+            return val;
+        }
+
+        function fmtXmlParse(input) {
+            const doc = new DOMParser().parseFromString(input, 'application/xml');
+            if (doc.querySelector('parsererror')) throw new Error('XML 语法错误');
+            return doc;
+        }
+        function fmtXmlMinify(input) {
+            return new XMLSerializer().serializeToString(fmtXmlParse(input).documentElement)
+                .replace(/>\s+</g, '><').trim();
+        }
+        function fmtXmlValidate(input) {
+            const doc = fmtXmlParse(input);
+            return '✓ XML 语法校验通过\n根元素：' + doc.documentElement.tagName +
+                '\n元素总数：' + doc.getElementsByTagName('*').length;
+        }
+        function fmtXmlEscape(input) {
+            return String(input).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+        }
+        function fmtXmlUnescape(input) {
+            return String(input)
+                .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+                .replace(/&apos;/g, "'")
+                .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+                .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
+                .replace(/&amp;/g, '&');
+        }
+
+        const FMT_RUNNERS = {
+            base64: {
+                clean: fmtBase64Clean,
+                urlsafe: fmtBase64UrlSafe,
+                strip: fmtBase64Strip
+            },
+            json: {
+                format: input => JSON.stringify(JSON.parse(input), null, 2),
+                minify: input => JSON.stringify(JSON.parse(input)),
+                validate: fmtJsonValidate,
+                escape: input => JSON.stringify(input),
+                unescape: fmtJsonUnescape
+            },
+            xml: {
+                format: fmtFormatXML,
+                minify: fmtXmlMinify,
+                validate: fmtXmlValidate,
+                escape: fmtXmlEscape,
+                unescape: fmtXmlUnescape
+            },
+            yaml: {
+                format: input => {
+                    const out = fmtFormatYAML(input);
+                    if (typeof out !== 'string') throw new Error('YAML 解析失败');
+                    return out;
+                },
+                minify: YAML.minify,
+                validate: YAML.validate,
+                escape: YAML.escape,
+                unescape: YAML.unescape
+            },
+            url: {
+                encode: input => encodeURIComponent(input),
+                decode: input => {
+                    try { return decodeURIComponent(input.trim().replace(/\+/g, ' ')); }
+                    catch (e) { throw new Error(e.message || '编码非法'); }
+                }
+            }
         };
+
+        function fmtSwitchType() {
+            const type = document.getElementById('fmt-type').value;
+            const methodSel = document.getElementById('fmt-method');
+            const methods = FMT_METHODS[type] || [];
+            methodSel.innerHTML = '';
+            methods.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m.value;
+                opt.textContent = m.label;
+                methodSel.appendChild(opt);
+            });
+            document.getElementById('fmt-input').placeholder = FMT_PLACEHOLDERS[type] || '请输入内容...';
+            const hint = document.getElementById('fmt-hint');
+            if (hint) hint.textContent = FMT_HINTS[type] || '';
+            fmtMethodChange();
+        }
+
+        function fmtMethodChange() {
+            const type = document.getElementById('fmt-type').value;
+            const method = document.getElementById('fmt-method').value;
+            const meta = (FMT_METHODS[type] || []).find(m => m.value === method);
+            const btn = document.getElementById('fmt-btn');
+            if (btn) btn.textContent = meta ? meta.label : '处理';
+            document.getElementById('fmt-output').value = '';
+            fmtClearError();
+        }
 
         function fmtProcess() {
             fmtClearError();
             const type = document.getElementById('fmt-type').value;
+            const method = document.getElementById('fmt-method').value;
             const input = document.getElementById('fmt-input').value.trim();
             const output = document.getElementById('fmt-output');
-
-            if (!input) {output.value = ''; return;}
-
-            const h = FMT_HANDLERS[type];
-            if (!h) {showInlineError('fmt-error', '未知的格式类型：' + type); return;}
-
+            if (!input) { output.value = ''; return; }
+            const runner = FMT_RUNNERS[type] && FMT_RUNNERS[type][method];
+            if (!runner) { showInlineError('fmt-error', '未知的处理方式：' + type + ' / ' + method); return; }
             try {
-                output.value = h.run(input);
+                output.value = runner(input);
             } catch (e) {
-                showInlineError('fmt-error', h.name + ' 格式错误：' + e.message);
+                output.value = '';
+                const meta = (FMT_METHODS[type] || []).find(m => m.value === method);
+                showInlineError('fmt-error', (meta ? meta.label : '处理') + '失败：' + e.message);
             }
         }
 
@@ -2144,7 +2425,7 @@ gJlaASqD
             let m;
 
             // data URI
-            if (m = s.match(/^data:[^;]*;base64,(.+)$/i)) s = m[1];
+            if (m = s.match(/^data:[^;]*;base64,([\s\S]+)$/i)) s = m[1];
 
             // 字面量转义
             s = s.replace(/\\n/g, '').replace(/\\r/g, '').replace(/\\t/g, '')
@@ -2263,4 +2544,7 @@ document.getElementById('copyright-year').textContent = new Date().getFullYear()
         sm4ModeChange();
         symAlgChange();
         asymAlgChange();
+        signAlgChange();
+        sigFmtAlgChange();
         rsaUpdateCryptLimit();
+        fmtSwitchType();

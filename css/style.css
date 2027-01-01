@@ -606,6 +606,31 @@ footer.site-footer {
     border-top: 1px solid var(--border);
 }
 
+.footer-links {
+    margin-top: 6px;
+    font-size: 13px;
+}
+
+.footer-links a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.footer-links a:hover {
+    color: var(--primary);
+}
+
+.footer-links .sep {
+    color: var(--border);
+    margin: 0 8px;
+}
+
+::selection {
+    background: var(--primary);
+    color: #ffffff;
+}
+
 /* 证书工具扩展样式 */
 #cert .container {
     align-items: stretch;

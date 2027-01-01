@@ -168,6 +168,7 @@
                             <option value="CFB">CFB</option>
                             <option value="OFB">OFB</option>
                             <option value="CTR">CTR</option>
+                            <option value="GCM">GCM（认证加密）</option>
                         </select>
                         <p class="hint" id="aes-mode-hint"></p>
                     </div>
@@ -246,6 +247,13 @@
                         <label for="rsa-crypt-key-source">密钥来源</label>
                         <select id="rsa-crypt-key-source" onchange="onKeySourceChange('rsa-crypt')">
                             <option value="manual">手动输入 / 默认演示密钥</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="rsa-padding">填充方式</label>
+                        <select id="rsa-padding" onchange="rsaPaddingChange()">
+                            <option value="pkcs1" selected>PKCS#1 v1.5（默认）</option>
+                            <option value="oaep">OAEP（SHA-256，需标准 PEM）</option>
                         </select>
                     </div>
                     <div class="field">
@@ -405,6 +413,10 @@
                         <select id="sm2-sign-key-source" onchange="onKeySourceChange('sm2-sign')">
                             <option value="manual">手动输入 / 默认演示密钥</option>
                         </select>
+                    </div>
+                    <div class="field">
+                        <div class="field-head"><label for="sm2-sign-userid">userId（ZA 计算用）</label><button type="button" class="field-clear" onclick="clearFields('sm2-sign-userid')">清除</button></div>
+                        <input type="text" id="sm2-sign-userid" value="1234567812345678" placeholder="默认 1234567812345678">
                     </div>
                     <div class="field">
                         <div class="field-head"><label for="sm2-sign-public-key">公钥（验签/ZA用）</label><button type="button" class="field-clear" onclick="clearFields('sm2-sign-public-key')">清除</button></div>
@@ -568,7 +580,7 @@
 
     <!-- 编码转换 -->
     <div id="base" class="tab-content">
-        <div class="info"><p>进行 Base64 / Hex 编解码，以及 JSON / YAML / XML / Base64 数据格式化。</p></div>
+        <div class="info"><p>进行 Base64（含 URL-safe）/ Hex 编解码，以及 JSON / YAML / XML / HTML / CSV / Base64 / URL 数据格式化。</p></div>
         <div class="container">
             <section class="algorithm-card">
                 <h3 class="algorithm-title" id="conv-title">Base64 编解码</h3>
@@ -577,6 +589,13 @@
                     <select id="conv-type" onchange="convSwitchType()">
                         <option value="base64">Base64</option>
                         <option value="hex">Hex</option>
+                    </select>
+                </div>
+                <div class="field" id="conv-b64-variant-wrap">
+                    <label for="conv-b64-variant">Base64 变体</label>
+                    <select id="conv-b64-variant" onchange="convSwitchVariant()">
+                        <option value="standard" selected>标准 Base64（+/ 与 = 填充）</option>
+                        <option value="urlsafe">URL-safe Base64（-_ 且无填充）</option>
                     </select>
                 </div>
                 <div class="field">
@@ -608,6 +627,8 @@
                         <option value="json">JSON</option>
                         <option value="yaml">YAML</option>
                         <option value="xml">XML</option>
+                        <option value="html">HTML</option>
+                        <option value="csv">CSV</option>
                         <option value="url">URL</option>
                     </select>
                 </div>
@@ -636,21 +657,24 @@
 
     <!-- 文件转换 -->
     <div id="file" class="tab-content">
-        <div class="info"><p>支持「文件转 Base64」和「Base64 转文件」，妥善保管生成的编码/文件哦～</p></div>
+        <div class="info"><p>支持「文件转 Base64 / Hex」和「Base64 / Hex 转文件」，妥善保管生成的编码/文件哦～</p></div>
         <div class="container">
             <section class="algorithm-card">
-                <h3 class="algorithm-title">文件转 Base64</h3>
-                <p class="hint">选择一个文件，其 Base64 编码将显示在下方的区域中，可通过「输出格式」切换是否包含 Data URL 头部。</p>
-                <div class="file-picker">
+                <h3 class="algorithm-title">文件转 Base64 / Hex</h3>
+                <p class="hint">选择或拖入文件，编码结果将显示在下方的区域中，可通过「输出格式」切换 Base64 / Hex。</p>
+                <div class="file-picker" id="fileDropZone">
                     <button class="btn btn-secondary" type="button" onclick="document.getElementById('fileInput').click()">选择文件</button>
                     <input type="file" id="fileInput" class="visually-hidden">
                     <span class="file-name" id="fileNameLabel">文件名: 未选择文件</span>
                 </div>
+                <p class="hint" id="fileMetaLabel"></p>
                 <div class="field">
                     <label for="fileB64Mode">输出格式</label>
                     <select id="fileB64Mode" onchange="updateFileBase64Output()">
                         <option value="raw" selected>仅 Base64 编码</option>
                         <option value="full">包含头部信息（Data URL）</option>
+                        <option value="hex">Hex 编码（小写）</option>
+                        <option value="hex-upper">Hex 编码（大写）</option>
                     </select>
                 </div>
                 <div class="action-row">
@@ -661,10 +685,17 @@
             </section>
 
             <section class="algorithm-card">
-                <h3 class="algorithm-title">Base64 转文件</h3>
-                <p class="hint">粘贴 Base64 编码，系统将尝试自动识别文件类型（也可手动修改）。</p>
+                <h3 class="algorithm-title">Base64 / Hex 转文件</h3>
+                <p class="hint">粘贴 Base64 或 Hex 编码，系统将尝试自动识别文件类型（也可手动修改）。</p>
                 <div class="field">
-                    <div class="field-head"><label for="base64Input">粘贴 Base64 编码</label><button type="button" class="field-clear" onclick="clearBase64Input()">清除</button></div>
+                    <label for="decodeInputType">输入格式</label>
+                    <select id="decodeInputType">
+                        <option value="base64" selected>Base64（含 Data URL）</option>
+                        <option value="hex">Hex</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <div class="field-head"><label for="base64Input">粘贴编码内容</label><button type="button" class="field-clear" onclick="clearBase64Input()">清除</button></div>
                     <textarea id="base64Input" placeholder="粘贴 data:image/png;base64,... 或纯 Base64 编码">data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==</textarea>
                 </div>
                 <div class="field">
@@ -690,7 +721,8 @@
                     <button class="btn btn-primary" onclick="generateTimestamp()">生成时间戳</button>
                     <button class="btn btn-ghost btn-sm" onclick="copyField('timestamp-milliseconds', this)">复制毫秒</button>
                     <button class="btn btn-ghost btn-sm" onclick="copyField('timestamp-seconds', this)">复制秒</button>
-                    <button class="btn btn-ghost btn-sm" onclick="clearFields('timestamp-milliseconds,timestamp-seconds')">清空</button>
+                    <button class="btn btn-ghost btn-sm" onclick="copyField('timestamp-iso', this)">复制 ISO</button>
+                    <button class="btn btn-ghost btn-sm" onclick="clearFields('timestamp-milliseconds,timestamp-seconds,timestamp-iso,timestamp-utc')">清空</button>
                 </div>
                 <div class="field">
                     <label>毫秒时间戳</label>
@@ -699,6 +731,14 @@
                 <div class="field">
                     <label>秒级时间戳</label>
                     <div class="result" id="timestamp-seconds"></div>
+                </div>
+                <div class="field">
+                    <label>ISO 8601（UTC）</label>
+                    <div class="result" id="timestamp-iso"></div>
+                </div>
+                <div class="field">
+                    <label>UTC 时间</label>
+                    <div class="result" id="timestamp-utc"></div>
                 </div>
                 <hr class="divider">
                 <div class="field">
@@ -724,12 +764,26 @@
                 </div>
                 <div class="field">
                     <label for="kg-type">密钥类型</label>
-                    <select id="kg-type">
+                    <select id="kg-type" onchange="kgTypeChange()">
                         <option value="alphanumeric">字母数字</option>
                         <option value="hex">十六进制</option>
                         <option value="base64">Base64</option>
                         <option value="uuid">UUID</option>
                     </select>
+                </div>
+                <div class="field" id="kg-charset-wrap">
+                    <label>字符选项（字母数字）</label>
+                    <div class="checks">
+                        <label><input type="checkbox" id="kg-upper" checked> 大写 A-Z</label>
+                        <label><input type="checkbox" id="kg-lower" checked> 小写 a-z</label>
+                        <label><input type="checkbox" id="kg-digit" checked> 数字 0-9</label>
+                        <label><input type="checkbox" id="kg-symbol"> 符号 !@#$%^&*</label>
+                        <label><input type="checkbox" id="kg-no-ambiguous"> 排除易混淆字符 0O1lI</label>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="kg-count">生成数量（1~50）</label>
+                    <input type="number" id="kg-count" value="1" min="1" max="50">
                 </div>
                 <div class="action-row">
                     <button class="btn btn-primary" onclick="kgGenerate()">生成随机数</button>

@@ -64,6 +64,7 @@
         text-align: center; font-size: 13px; color: var(--muted);
     }
     .page-foot .sep { margin: 0 8px; color: var(--border); }
+    .page-foot .copyright { margin-top: 6px; font-size: 12px; }
     @media (max-width: 640px) {
         body { padding: 20px 14px 32px; }
         .page-head h1 { font-size: 1.4rem; }
@@ -73,8 +74,8 @@
 </head>
 <body>
     <nav class="top-nav">
-        <a class="back" href="../index.html">← 返回工具首页</a>
-        <a class="back" href="help.html">帮助文档</a>
+        <a class="back" href="../index.html" target="_top">← 返回工具首页</a>
+        <a class="back" href="help.html" target="_top">帮助文档</a>
     </nav>
 
     <header class="page-head">
@@ -90,9 +91,10 @@
     <main class="list" id="kb-list"></main>
 
     <footer class="page-foot">
-        <a href="../index.html">工具首页</a><span class="sep">·</span>
-        <a href="help.html">帮助文档</a><span class="sep">·</span>
+        <a href="../index.html" target="_top">工具首页</a><span class="sep">·</span>
+        <a href="help.html" target="_top">帮助文档</a><span class="sep">·</span>
         <a href="https://github.com/saharaliu/ciphertools" target="_blank" rel="noopener">GitHub</a>
+        <div class="copyright">Copyright © 2026 saharaliu · <a href="../LICENSE" target="_top">MIT License</a></div>
     </footer>
 
     <script src="kb/articles.js"></script>
@@ -135,7 +137,7 @@
                 }
                 listEl.innerHTML = items.map(a =>
                     '<article class="item">' +
-                        '<h2><a href="kb/' + esc(a.file) + '">' + esc(a.title) + '</a></h2>' +
+                        '<h2><a href="kb/' + esc(a.file) + '" target="_top">' + esc(a.title) + '</a></h2>' +
                         (a.summary ? '<p>' + esc(a.summary) + '</p>' : '') +
                         '<div class="meta">' +
                             (a.category ? '<span class="tag">' + esc(a.category) + '</span>' : '') +

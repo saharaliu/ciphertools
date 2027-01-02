@@ -3013,28 +3013,43 @@ gJlaASqD
             syncHelpFrameLang();
         }
 
-        // ===== 帮助文档弹窗 =====
+        // ===== 通用内容弹窗（帮助文档 / 知识库）=====
+        let activeModalKind = null;
+        function modalSrc(kind) {
+            return kind === 'kb' ? 'pages/kb.html'
+                : (I18N.getLang() === 'en' ? 'pages/help-en.html' : 'pages/help.html');
+        }
+
         function syncHelpFrameLang() {
             const modal = document.getElementById('help-modal');
             const frame = document.getElementById('help-frame');
             if (!modal || modal.hidden || !frame) return;
-            frame.src = I18N.getLang() === 'en' ? 'pages/help-en.html' : 'pages/help.html';
+            frame.src = modalSrc(activeModalKind || 'help');
         }
 
-        function openHelpModal() {
+        function openModal(kind) {
             const modal = document.getElementById('help-modal');
             const frame = document.getElementById('help-frame');
             if (!modal || !frame) return;
-            frame.src = I18N.getLang() === 'en' ? 'pages/help-en.html' : 'pages/help.html';
+            activeModalKind = kind;
+            frame.src = modalSrc(kind);
+            const helpTitle = document.getElementById('modal-title-help');
+            const kbTitle = document.getElementById('modal-title-kb');
+            if (helpTitle) helpTitle.hidden = kind !== 'help';
+            if (kbTitle) kbTitle.hidden = kind !== 'kb';
             modal.hidden = false;
             document.body.style.overflow = 'hidden';
         }
+
+        function openHelpModal() { openModal('help'); }
+        function openKbModal() { openModal('kb'); }
 
         function closeHelpModal() {
             const modal = document.getElementById('help-modal');
             if (!modal) return;
             modal.hidden = true;
             document.body.style.overflow = '';
+            activeModalKind = null;
             const frame = document.getElementById('help-frame');
             if (frame) frame.src = 'about:blank';
         }

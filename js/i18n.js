@@ -32,7 +32,7 @@
         '知识库': 'Knowledge Base',
         '查看帮助文档（含各功能操作指导与密码学知识讲解）': 'Open the Help Center — step-by-step guides plus cryptography background',
         '浏览密码学知识库与实践文章': 'Browse cryptography notes and practical articles',
-        '关闭帮助文档 (Esc)': 'Close Help (Esc)',
+        '关闭弹窗 (Esc)': 'Close Dialog (Esc)',
         '帮助文档内容': 'Help content',
         '复制': 'Copy', '复制结果': 'Copy Result', '复制明文': 'Copy Plaintext', '复制密文': 'Copy Ciphertext',
         '复制签名': 'Copy Signature', '复制公钥 PEM': 'Copy Public Key PEM', '复制公钥 hex': 'Copy Public Key hex',

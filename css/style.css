@@ -64,10 +64,15 @@ body {
     color: #ffffff;
 }
 
-.help-open-btn {
+.header-actions {
     position: absolute;
     top: 0;
     left: 0;
+    display: flex;
+    gap: 4px;
+}
+
+.header-btn {
     min-width: 56px;
     padding: 4px 10px;
     border: 1px solid var(--border);
@@ -76,12 +81,13 @@ body {
     color: var(--muted);
     font-size: 12px;
     text-align: center;
+    text-decoration: none;
     box-sizing: border-box;
     cursor: pointer;
     transition: background-color 0.2s, color 0.2s;
 }
 
-.help-open-btn:hover {
+.header-btn:hover {
     background: var(--primary-soft);
     color: var(--primary);
     border-color: var(--primary);
@@ -171,7 +177,7 @@ body {
 h1 {
     color: var(--text);
     margin: 0 0 6px;
-    padding: 0 150px;
+    padding: 0 170px 0 195px;
     font-size: clamp(1.2rem, 1rem + 1.2vw, 1.6rem);
 }
 
@@ -257,6 +263,32 @@ h1 {
     border-radius: var(--radius);
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.06);
     padding: 20px;
+}
+
+#keygen .container {
+    align-items: stretch;
+}
+
+.keygen-rsa-row .keygen-key-opt {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.keygen-rsa-row .inline-label {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.keygen-rsa-row .inline-select {
+    width: auto;
+    min-width: 78px;
+    padding: 4px 6px;
+    font-size: 12px;
+    color: var(--muted);
 }
 
 .algorithm-title {

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SM2 与 RSA：国密非对称算法怎么选 — 知识库 · ciphertools</title>
+<meta name="description" content="对比 SM2 与 RSA 的密钥长度、签名结构、加密填充与性能，梳理 userId/ZA、C1C3C2 密文顺序等工程常见坑，并给出选型建议。">
+<link rel="canonical" href="https://saharaliu.github.io/ciphertools/pages/kb/sm2-vs-rsa.html">
+<meta property="og:title" content="SM2 与 RSA：国密非对称算法怎么选 — ciphertools 知识库">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#3498db">
+<link rel="icon" type="image/x-icon" href="../../favicon.ico">
+<link rel="stylesheet" href="article.css">
+</head>
+<body>
+    <nav class="crumb"><a href="../kb.html">← 知识库</a> / SM2 与 RSA：国密非对称算法怎么选</nav>
+    <article>
+        <header class="article-head">
+            <h1>SM2 与 RSA：国密非对称算法怎么选</h1>
+            <div class="meta">
+                <span class="tag">国密算法</span>
+                <time>2027-01-01</time>
+                <span>约 5 分钟</span>
+            </div>
+        </header>
+        <div class="body">
+            <p>在需要非对称加密、数字签名或密钥交换的场景里，RSA 是国际通用的老牌算法，SM2 则是中国国家密码管理局发布的椭圆曲线公钥密码算法（GM/T 0003.2）。二者都能完成「公钥加密、私钥解密」与「私钥签名、公钥验签」，但底层数学问题、数据格式和工程细节差别不小。这篇文章从实用角度梳理该怎么选、容易踩哪些坑。</p>
+
+            <h2>一、核心差异一览</h2>
+            <table>
+                <tr><th>维度</th><th>SM2</th><th>RSA</th></tr>
+                <tr><td>数学基础</td><td>素域/二元域椭圆曲线离散对数（ECDLP）</td><td>大整数分解（RSA 问题）</td></tr>
+                <tr><td>推荐密钥长度</td><td>256 位固定</td><td>2048 位起，推荐 3072 位以上</td></tr>
+                <tr><td>同等安全强度</td><td>256 位 ≈ RSA 3072 位</td><td>需要更长的模数与更多内存</td></tr>
+                <tr><td>签名结构</td><td>裸 <code>R || S</code>（64 字节）或 DER 编码</td><td>单个大整数，通常 DER 编码</td></tr>
+                <tr><td>加密填充</td><td>内置 SM3 派生密钥 + 对称加密，无填充 oracle 风险</td><td>PKCS#1 v1.5（需防 Bleichenbacher）/ OAEP</td></tr>
+                <tr><td>合规场景</td><td>国内密评、政务、金融国密改造</td><td>国际通用、TLS / PKI 生态最成熟</td></tr>
+            </table>
+
+            <h2>二、选型建议</h2>
+            <ul>
+                <li><strong>面向国内合规或密评</strong>：直接选 SM2，配套的摘要与对称算法是 SM3、SM4，证书体系遵循 GM/T 0015 等国密规范。</li>
+                <li><strong>面向国际通用系统</strong>：选 RSA（签名建议 RSA-PSS，加密选 OAEP），或迁移到更轻量的 Ed25519 / X25519。</li>
+                <li><strong>两者都要支持</strong>：很多网关双证书并行（国密证书 + RSA 证书），由客户端能力协商使用哪一套，密钥材料彼此独立。</li>
+            </ul>
+
+            <blockquote>不要自己拼接 RSA 与 SM2 的「混合签名」或把 SM2 密钥塞进 RSA 流程——算法与密钥类型是一一绑定的。</blockquote>
+
+            <h2>三、工程上最容易踩的三个坑</h2>
+
+            <h3>1. SM2 的 userId / ZA 必须两端一致</h3>
+            <p>SM2 签名与验签前会先计算杂凑值 <code>ZA = SM3(ENTL || userId || a || b || xG || yG || xA || yA)</code>，其中 <code>userId</code> 默认是 <code>1234567812345678</code>（16 字节 ASCII）。如果签名端改了 userId 而验签端没改，<strong>签名必然验证失败</strong>，且错误信息往往只说「验签不通过」。跨语言对接时，第一件事就是核对 userId 的字节值。</p>
+
+            <h3>2. 密文顺序：C1C3C2 才是国密标准</h3>
+            <p>SM2 加密输出由三部分组成：<code>C1</code>（随机椭圆曲线点）、<code>C3</code>（SM3 校验值）、<code>C2</code>（密文）。国密标准规定顺序为 <strong>C1C3C2</strong>，但部分早期实现输出 C1C2C3。对接第三方时若解密报「SM3 校验失败」，先确认顺序，再确认编码（Base64 还是 Hex）。本站 SM2 解密会自动识别两种顺序与两种编码。</p>
+
+            <h3>3. RSA 单次加密有明文长度上限</h3>
+            <p>RSA 是分组密码式的模幂运算，明文必须短于模数。以 2048 位密钥为例：</p>
+            <pre><code>PKCS#1 v1.5：最大明文 = 256 - 11 = 245 字节
+OAEP(SHA-256)：最大明文 = 256 - 2×32 - 2 = 190 字节</code></pre>
+            <p>因此真实系统几乎不会用 RSA 直接加密业务数据，而是用 RSA 加密一个随机对称密钥，再用 AES / SM4 加密正文——即<strong>混合加密</strong>。本站「加密/解密」页在选中 RSA 时会动态显示当前密钥对应的明文上限，超长时提示改用 AES / SM4。</p>
+
+            <h2>四、动手验证</h2>
+            <p>想要直观感受两种算法的差异，可以在本站依次试一下：</p>
+            <ol>
+                <li>在「密钥对生成」分别生成一组 RSA 2048 与 SM2 密钥，对比公钥长度与结构；</li>
+                <li>在「签名/验签」用同一段原文分别签名，观察 RSA 与 SM2 的签名长度，并把 SM2 的 DER 签名转 Hex 看看 R、S 两段；</li>
+                <li>在「加密/解密」尝试用 RSA 加密超过 245 字节的文本，再用 AES + RSA 做一次混合加密。</li>
+            </ol>
+            <p>所有运算都在浏览器本地完成，密钥与数据不会离开你的设备。</p>
+        </div>
+        <footer class="article-foot">
+            <a href="../../index.html">返回工具首页</a><span class="sep">·</span>
+            <a href="../kb.html">知识库</a><span class="sep">·</span>
+            <a href="../help.html">帮助文档</a>
+        </footer>
+    </article>
+</body>
+</html>

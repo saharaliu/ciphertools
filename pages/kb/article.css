@@ -1,0 +1,57 @@
+/* 知识库文章页共通样式 - 简约、可读、零外部依赖 */
+:root {
+    --primary: #3498db; --primary-soft: #e8f4fd; --text: #2c3e50;
+    --muted: #7f8c8d; --border: #dfe4ea; --bg: #f5f7fa; --surface: #ffffff;
+    --radius: 8px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+    line-height: 1.85; color: var(--text); background: var(--bg);
+    max-width: 820px; margin: 0 auto; padding: 28px 20px 48px;
+}
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.crumb { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+.crumb a { color: var(--muted); }
+.crumb a:hover { color: var(--primary); }
+article {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 36px 44px;
+}
+.article-head { border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 24px; }
+.article-head h1 { font-size: 1.75rem; line-height: 1.35; margin-bottom: 12px; }
+.meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); }
+.tag { background: var(--primary-soft); color: var(--primary); padding: 2px 9px; border-radius: 4px; }
+.body h2 { font-size: 1.25rem; margin: 30px 0 12px; padding-left: 10px; border-left: 3px solid var(--primary); }
+.body h3 { font-size: 1.05rem; margin: 22px 0 8px; }
+.body p { margin-bottom: 14px; }
+.body ul, .body ol { margin: 0 0 16px 24px; }
+.body li { margin-bottom: 6px; }
+.body strong { font-weight: 600; }
+.body code {
+    font-family: ui-monospace, Consolas, monospace; font-size: .9em;
+    background: var(--bg); padding: 2px 5px; border-radius: 3px;
+}
+.body pre {
+    background: #1e2433; color: #e8ecf2; padding: 14px 16px; border-radius: 6px;
+    overflow-x: auto; margin: 0 0 18px; font-size: 13.5px; line-height: 1.6;
+}
+.body pre code { background: none; padding: 0; color: inherit; }
+.body table { width: 100%; border-collapse: collapse; margin: 0 0 18px; font-size: 14px; }
+.body th, .body td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+.body th { background: var(--bg); font-weight: 600; }
+.body blockquote {
+    border-left: 3px solid var(--primary); background: var(--primary-soft);
+    padding: 10px 16px; margin: 0 0 18px; color: var(--text); font-size: 14px;
+}
+.article-foot {
+    margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--border);
+    font-size: 13px; color: var(--muted); text-align: center;
+}
+.article-foot .sep { margin: 0 8px; color: var(--border); }
+@media (max-width: 640px) {
+    body { padding: 18px 12px 32px; }
+    article { padding: 22px 18px; }
+    .article-head h1 { font-size: 1.4rem; }
+}

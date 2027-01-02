@@ -1,1 +1,48 @@
+<!DOCTYPE html>
+<!--
+  新文章模板 —— 使用方法：
+  1. 复制本文件为 pages/kb/your-article-name.html（只用英文、数字、连字符命名）；
+  2. 修改 <title>、og:title、h1、日期、分类、摘要与正文；
+  3. 在 pages/kb/articles.js 数组追加一条记录（按 date 倒序）；
+  4. 无需改动 pages/kb.html 或任何其它页面，即可自动出现在知识库列表中。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文章标题 — 知识库 · ciphertools</title>
+<meta name="description" content="一句话摘要，用于搜索引擎结果展示。">
+<link rel="canonical" href="https://saharaliu.github.io/ciphertools/pages/kb/your-article-name.html">
+<meta property="og:title" content="文章标题 — ciphertools 知识库">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#3498db">
+<link rel="icon" type="image/x-icon" href="../../favicon.ico">
+<link rel="stylesheet" href="article.css">
+</head>
+<body>
+    <nav class="crumb"><a href="../kb.html">← 知识库</a> / 文章标题</nav>
+    <article>
+        <header class="article-head">
+            <h1>文章标题</h1>
+            <div class="meta">
+                <span class="tag">分类</span>
+                <time>YYYY-MM-DD</time>
+                <span>约 N 分钟</span>
+            </div>
+        </header>
+        <div class="body">
+            <p>导语：用一两句话说明这篇文章解决什么问题。</p>
 
+            <h2>小节标题</h2>
+            <p>正文内容。可用 <code>行内代码</code>、<strong>强调</strong>、列表、表格、代码块与引用块：</p>
+            <pre><code>// 代码示例</code></pre>
+            <blockquote>提示或关键结论。</blockquote>
+        </div>
+        <footer class="article-foot">
+            <a href="../../index.html">返回工具首页</a><span class="sep">·</span>
+            <a href="../kb.html">知识库</a><span class="sep">·</span>
+            <a href="../help.html">帮助文档</a>
+        </footer>
+    </article>
+</body>
+</html>

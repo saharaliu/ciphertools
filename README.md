@@ -64,17 +64,6 @@ python3 -m http.server 8000
 
 也可直接双击 `index.html` 使用（Service Worker 仅在 HTTPS 或 localhost 下注册，不影响加解密功能）。
 
-## 部署到 GitHub Pages
-
-仓库 Settings → Pages → Source 选择主分支根目录即可；根目录已包含 `.nojekyll`，静态文件会原样发布。推送后可在 Google Search Console / Bing Webmaster Tools 提交 `sitemap.xml`。
-
-## 新增知识库文章
-
-1. 复制 `pages/kb/_template.html` 为 `pages/kb/your-article.html`，填写标题、日期、分类与正文；
-2. 在 `pages/kb/articles.js` 数组追加一条记录（按日期倒序）；
-3. 如需搜索引擎收录，在 `sitemap.xml` 增加对应 URL；
-4. 推送即可，无需改动其它页面。
-
 ## 许可
 
 [MIT License](LICENSE) © 2026 saharaliu。本项目全部代码与资源均可自由使用；若后续引入第三方代码，请在 LICENSE 中补充其版权与许可声明。

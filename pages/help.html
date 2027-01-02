@@ -330,7 +330,7 @@ th { background: var(--primary-soft); font-weight: 600; }
 
     <h3>操作指导</h3>
     <ol class="steps">
-        <li>「签名算法」下拉切换 <b>RSA</b> 或 <b>SM2（国密）</b>，密钥来源同样支持手动输入与跨页复用。</li>
+        <li>「签名算法」下拉切换 <b>RSA</b> 或 <b>SM2（国密）</b>，密钥来源同样支持手动输入与跨页复用；RSA 可选<b>填充方式</b>：<b>PKCS#1 v1.5（默认）</b> 或 <b>RSA-PSS（SHA-256，推荐）</b>，签名与验签需选同一种。</li>
         <li>输入<b>签名原文</b>，点「签名」，结果以 <b>Base64</b> 填入签名框，并可直接点「验签」回环验证。</li>
         <li>SM2 面板有 <b>userId（ZA 计算用）</b>输入框，默认 <code>1234567812345678</code>；签名与验签必须使用同一个 userId，否则验签失败。</li>
         <li>签名框旁的「转 Hex / 转 Base64」按钮可切换编码；验签自动识别 Base64 / Hex。</li>
@@ -343,6 +343,7 @@ th { background: var(--primary-soft); font-weight: 600; }
     <h3>密码学背景</h3>
     <p><b>签名 ≠ 加密</b>：加密是「公钥加密、私钥解密」，签名反过来——<b>私钥生成签名，任何人用公钥验证</b>。签名证明「这个消息确实出自持有私钥的人，且内容未被篡改」，也就是<b>认证 + 完整性 + 不可否认</b>。</p>
     <p><b>RSA 签名（SHA-256withRSA，PKCS#1 v1.5）</b>：先对消息算 SHA-256，把摘要按 DigestInfo 结构包装、加 PKCS#1 v1.5 填充（<code>0x00 0x01 FF..FF 00 || DigestInfo</code>），最后用私钥做模幂。验签则用公钥「开」回来并逐字节比对填充与摘要。</p>
+    <p><b>RSA-PSS</b>（Probabilistic Signature Scheme，RFC 8017）：对消息摘要与 32 字节随机盐做 <code>H = SHA-256(8×0x00 || mHash || salt)</code>，再用 MGF1-SHA256 生成数据库掩码，拼成 <code>EM = maskedDB || H || 0xbc</code> 后模幂签名。签名每次都不同，具备可证明安全性，是 TLS 1.3、JWT PS256 等现代标准的推荐方案；注意它与加密侧的 OAEP 是两套不同机制。</p>
     <p><b>SM2 签名（SM3withSM2）</b>：先构造 Z 值——把 userId、曲线参数与公钥一起做 SM3 得到 <code>ZA</code>，再与消息摘要拼接后签名。这就是 userId 必须参与运算的原因：<b>同一消息、同一密钥，userId 不同签名就不同</b>。签名结果是两个 256 位大整数 <code>(r, s)</code>；DER 编码把它们包装成 SEQUENCE，裸 <code>R||S</code> 则是 64 字节直接拼接。</p>
     <div class="box info"><span class="title">签名为什么能防篡改</span><br>签名覆盖的是消息的哈希。消息改一个比特，哈希完全不同，旧签名立刻验证失败；而伪造者没有私钥，无法为新消息生成合法签名。</div>
 </section>

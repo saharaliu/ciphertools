@@ -58,7 +58,8 @@
             <a class="ghost" href="pages/kb.html">知识库 · KB</a>
             <a class="ghost" href="pages/help.html">帮助文档 · Help</a>
         </div>
-        <p style="margin-top:26px;font-size:12px;color:#AAB6C8;">Copyright © 2026 saharaliu · <a href="LICENSE" style="color:#AAB6C8">MIT License</a></p>
+        <p style="margin-top:26px;font-size:12px;color:#AAB6C8;">Copyright © <span class="copyright-year">2026</span> saharaliu · <a href="LICENSE" style="color:#AAB6C8">MIT License</a></p>
     </div>
+    <script>document.querySelectorAll('.copyright-year').forEach(el => el.textContent = new Date().getFullYear());</script>
 </body>
 </html>

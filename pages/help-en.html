@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Help Center — Standard &amp; ShangMi (SM) Online Cryptography Toolkit</title>
+<meta name="description" content="The ciphertools Help Center: step-by-step guides and cryptography background for all 8 tool pages (RSA/SM2/AES/SM4/hashing/Base64/certificate tools), written the MDN way.">
+<link rel="canonical" href="https://saharaliu.github.io/ciphertools/pages/help-en.html">
+<meta property="og:title" content="Help Center — ciphertools Online Cryptography Toolkit">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://saharaliu.github.io/ciphertools/pages/help-en.html">
+<meta property="og:locale" content="en_US">
+<style>
+:root {
+    --primary: #3498db;
+    --primary-dark: #217dbb;
+    --primary-soft: #e8f4fd;
+    --text: #2c3e50;
+    --muted: #7f8c8d;
+    --border: #dfe4ea;
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --danger: #c0392b;
+    --danger-soft: #fdf2f0;
+    --success: #27ae60;
+    --success-soft: #eefaf3;
+    --warn-soft: #fef9ec;
+    --radius: 8px;
+    --radius-sm: 4px;
+    --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    line-height: 1.7;
+    color: var(--text);
+    background: var(--bg);
+    margin: 0;
+    padding: 0;
+}
+.layout {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 24px;
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+}
+nav.toc {
+    width: 230px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+}
+nav.toc h3 {
+    margin: 4px 0 10px;
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 600;
+}
+nav.toc a {
+    display: block;
+    padding: 5px 8px;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+}
+nav.toc a:hover { background: var(--primary-soft); color: var(--primary-dark); }
+main {
+    flex: 1;
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+}
+@media (max-width: 860px) {
+    .layout { flex-direction: column; }
+    nav.toc { position: static; width: 100%; max-height: none; }
+}
+header.doc-head h1 { font-size: 1.5rem; margin: 0 0 6px; }
+header.doc-head p.lead { color: var(--muted); margin: 0 0 18px; }
+section.doc-section { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--border); }
+section.doc-section:first-of-type { border-top: none; padding-top: 0; }
+h2 {
+    font-size: 1.25rem;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--primary-soft);
+}
+h2 .tab-no {
+    display: inline-block;
+    min-width: 30px;
+    text-align: center;
+    background: var(--primary);
+    color: #fff;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    padding: 1px 6px;
+    margin-right: 8px;
+    vertical-align: 2px;
+}
+h3 { font-size: 1.05rem; margin: 22px 0 8px; color: var(--primary-dark); }
+h4 { font-size: 0.98rem; margin: 16px 0 6px; }
+p { margin: 8px 0; }
+ul, ol { margin: 8px 0; padding-left: 22px; }
+li { margin: 4px 0; }
+code {
+    font-family: var(--mono);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1px 5px;
+    font-size: 0.88em;
+}
+pre {
+    font-family: var(--mono);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    overflow-x: auto;
+    font-size: 0.86em;
+    line-height: 1.5;
+}
+pre code { background: none; border: none; padding: 0; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 13.5px;
+}
+th, td {
+    border: 1px solid var(--border);
+    padding: 7px 10px;
+    text-align: left;
+    vertical-align: top;
+}
+th { background: var(--primary-soft); font-weight: 600; }
+.box {
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 13.5px;
+}
+.box .title { font-weight: 600; }
+.box.info { background: var(--primary-soft); border: 1px solid #c5e3f7; }
+.box.tip { background: var(--success-soft); border: 1px solid #bfe8d2; }
+.box.warn { background: var(--warn-soft); border: 1px solid #f2dfb6; }
+.box.danger { background: var(--danger-soft); border: 1px solid #f2cfc8; }
+.steps { padding-left: 0; list-style: none; counter-reset: step; }
+.steps li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 34px;
+    margin: 8px 0;
+}
+.steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 22px;
+    height: 22px;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 22px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.kv { color: var(--muted); font-size: 13px; }
+.footer-note {
+    margin-top: 36px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12.5px;
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc">
+    <h3>Contents</h3>
+    <a href="#intro">Before You Start</a>
+    <a href="#conventions">Shared UI Conventions</a>
+    <a href="#tab-keygen">1. Key Pair Generation</a>
+    <a href="#tab-encrypt">2. Encrypt / Decrypt</a>
+    <a href="#tab-sign">3. Sign / Verify</a>
+    <a href="#tab-hash">4. Hash Algorithms</a>
+    <a href="#tab-encode">5. Encoding Conversion</a>
+    <a href="#tab-file">6. File Conversion</a>
+    <a href="#tab-tool">7. Data Generation</a>
+    <a href="#tab-cert">8. Certificate Tools</a>
+    <a href="#appendix">Appendix: Glossary</a>
+</nav>
+<main>
+<header class="doc-head">
+    <h1>Help Center</h1>
+    <p class="lead">A guided tour of the eight tool pages: each section starts with hands-on usage, then explains the cryptography behind the feature — in the spirit of MDN: use it first, understand it next.</p>
+</header>
+
+<!-- ============ Before You Start ============ -->
+<section class="doc-section" id="intro">
+    <h2>Before You Start</h2>
+    <p>This toolkit is a <b>fully offline</b> collection of crypto tools covering international algorithms (RSA, AES, SHA-2, MD5) and Chinese national cryptography standards (SM2, SM3, SM4). Everything runs inside your browser:</p>
+    <ul>
+        <li><b>Nothing is uploaded</b>: plaintext, ciphertext, keys and files live only in the memory of the current page and disappear when you close it. The site makes no network requests at all.</li>
+        <li><b>No keys are stored</b>: keys you generate are never written to localStorage or cookies and are never persisted (page demo keys excepted).</li>
+        <li><b>Zero third-party dependencies</b>: RSA / SM2 / SM3 / SM4 / ASN.1 / PKI (certificates) are implemented from scratch in JavaScript, strictly following the public specifications.</li>
+    </ul>
+    <div class="box warn"><span class="title">Security note</span><br>This toolkit is intended for <b>learning, debugging and local testing</b>. The built-in "demo keys" are public — anyone can read them from the source, so <b>never use them in production</b>. For real work, generate your own keys on the Key Pair Generation page and keep private keys offline and safe.</div>
+</section>
+
+<!-- ============ Shared UI Conventions ============ -->
+<section class="doc-section" id="conventions">
+    <h2>Shared UI Conventions</h2>
+    <p>All eight pages follow the same interaction rules — learn them once and every page feels familiar:</p>
+    <h3>Input / output formats</h3>
+    <ul>
+        <li><b>Hashes (MD5 / SHA / SM3) default to Hex output</b>; <b>encryption and signatures (AES / SM4 / RSA / SM2) default to Base64</b>.</li>
+        <li>Ciphertext and signature fields have a <b>"To Hex / To Base64"</b> button next to Clear that converts between the two encodings in one click; the button label follows the current content automatically.</li>
+        <li>Decrypt / verify operations <b>auto-detect the encoding</b> — paste Base64 or Hex, either works.</li>
+    </ul>
+    <h3>Buttons</h3>
+    <table>
+        <tr><th>Button</th><th>Where</th><th>What it does</th></tr>
+        <tr><td>Clear</td><td>Right of every input label</td><td>Empties that single field</td></tr>
+        <tr><td>To Hex / To Base64</td><td>Left of Clear (ciphertext / signature fields only)</td><td>Converts the current content between Base64 and Hex</td></tr>
+        <tr><td>Copy ××</td><td>Action rows and result areas</td><td>Copies the corresponding result to the clipboard</td></tr>
+        <tr><td>Clear All</td><td>Bottom action row of each card</td><td>Empties all inputs and results of the card</td></tr>
+        <tr><td>Generate Key / Generate IV</td><td>Right of key and IV labels</td><td>Produces a random value in the exact format the algorithm expects</td></tr>
+    </table>
+    <h3>Language switch</h3>
+    <p>The "中文 / EN" buttons in the top-right corner switch the interface language. Switching <b>clears all inputs and results</b> and restores the sample texts of that language; technical terms (RSA, SM2, AES, Base64, …) stay as-is.</p>
+</section>
+
+<!-- ============ 1. Key Pair Generation ============ -->
+<section class="doc-section" id="tab-keygen">
+    <h2><span class="tab-no">1</span>Key Pair Generation</h2>
+
+    <h3>How to use</h3>
+    <ol class="steps">
+        <li>Pick a card: <b>RSA Key Pair Generation</b> or <b>SM2 Key Pair Generation</b>.</li>
+        <li>For RSA choose a key size (1024 / 2048 / 4096 bits) and click "Generate RSA Key Pair". Bigger is safer but slower — 4096 bits can take a few seconds.</li>
+        <li>Click "Generate SM2 Key Pair" for an instant SM2 pair (elliptic-curve math is fast).</li>
+        <li>The result gives <b>public key PEM</b> and <b>private key PEM</b>; SM2 additionally shows the raw forms (private key as 64 hex chars, public key as <code>04 + X + Y</code> — 130 hex chars).</li>
+        <li>"Parameter Preview &amp; Quick Actions" exposes RSA's <code>n / e / d / p / q / dp / dq / qinv</code> and SM2's <code>X / Y</code> coordinates, each one click away from the clipboard.</li>
+        <li>Save keys with "Copy Public Key PEM / Private Key PEM"; store private keys offline and guard them carefully.</li>
+    </ol>
+
+    <div class="box tip"><span class="title">Reuse across pages</span><br>Key pairs generated here appear in the "Key Source" dropdowns: the Encrypt / Decrypt, Sign / Verify and Certificate Tools pages can reuse them directly without copy-pasting (up to the 10 most recent pairs are kept).</div>
+
+    <h3>Key parsing and format conversion</h3>
+    <p>The lower half of this page parses keys: paste any RSA / SM2 key in any supported form to see its structured parameters, and convert between PEM / DER / combined decimal strings. Accepted inputs:</p>
+    <ul>
+        <li>PEM (<code>-----BEGIN ...-----</code> text wrapping Base64-encoded DER)</li>
+        <li>DER (raw Base64 or Hex)</li>
+        <li>RSA "combined strings": decimal big-integer lists <code>n,e</code> (public) and <code>n,d,p,q,dp,dq,qinv</code> (private)</li>
+        <li>SM2 raw hex: 64-char private keys, 128- or 130-char public keys (<code>04</code>-prefixed)</li>
+    </ul>
+
+    <h3>The cryptography behind it</h3>
+    <h4>RSA — integer factorization</h4>
+    <p>RSA security rests on the asymmetry between multiplying two large primes (easy) and factoring the product back (computationally infeasible). Key generation: pick primes <code>p, q</code>, compute the modulus <code>n = p×q</code> and Euler's totient <code>φ(n) = (p−1)(q−1)</code>; choose a public exponent <code>e</code> (65537 here) and derive the private exponent <code>d</code> satisfying <code>e×d ≡ 1 (mod φ(n))</code>. <code>(n, e)</code> is the public key, <code>(n, d)</code> the private key. Primality is checked with the Miller-Rabin probabilistic test.</p>
+    <p>Keys are stored per PKCS standards: <b>public keys use SPKI (SubjectPublicKeyInfo)</b> and <b>private keys use PKCS#8</b> (unencrypted). The CRT parameters (<code>dp, dq, qinv</code>) are not extra secrets — they are precomputed values that speed up private-key operations via the Chinese Remainder Theorem.</p>
+    <h4>SM2 — elliptic-curve discrete logarithm</h4>
+    <p>SM2 is China's national elliptic-curve public-key algorithm (GB/T 32918) built on the 256-bit curve <code>sm2p256v1</code>. A private key is a random integer in <code>[1, n−1]</code> (32 bytes); the public key is the base point multiplied by the private scalar, encoded uncompressed as <code>04 || X || Y</code> — 65 bytes (130 hex chars). Security rests on the elliptic-curve discrete logarithm problem: knowing the start and end points, recovering "how many times the base point was added" is infeasible. 256-bit SM2 roughly matches 3072-bit RSA in strength.</p>
+    <h4>PEM vs DER</h4>
+    <p><b>DER</b> is the binary ASN.1 encoding — the "native" form of keys and certificates. <b>PEM</b> wraps that DER in Base64 between <code>-----BEGIN/END-----</code> markers so binary material can travel through text-only channels. The two are byte-for-byte equivalent and losslessly convertible.</p>
+</section>
+
+<!-- ============ 2. Encrypt / Decrypt ============ -->
+<section class="doc-section" id="tab-encrypt">
+    <h2><span class="tab-no">2</span>Encrypt / Decrypt</h2>
+
+    <h3 id="symmetric">Symmetric encryption (AES / SM4)</h3>
+    <h4>How to use</h4>
+    <ol class="steps">
+        <li>Switch algorithms via the "Algorithm" dropdown: <b>AES</b> or <b>SM4</b>.</li>
+        <li>Enter plaintext; "Generate Key" and "Generate IV" produce random values <b>in the exact format required</b> (AES: 32 alphanumeric chars = a 256-bit key, 16-byte IV; SM4: 32 hex chars = a 128-bit key and IV).</li>
+        <li>Choose a mode (AES: CBC / ECB / CFB / OFB / CTR / GCM; SM4: CBC / ECB). Selecting <b>ECB</b> hides the IV field automatically, because ECB does not use one.</li>
+        <li>Click "Encrypt" — the ciphertext lands in the ciphertext box as <b>Base64</b>; click "Decrypt" to verify the round trip immediately.</li>
+        <li>The "To Hex / To Base64" button on the ciphertext box switches encodings; decryption auto-detects whichever is pasted.</li>
+    </ol>
+
+    <h4>The cryptography behind it</h4>
+    <p><b>Block ciphers</b> encrypt fixed-size chunks (AES and SM4 both use 16-byte blocks). The key picks the substitution; the <b>mode of operation</b> decides how blocks relate to each other:</p>
+    <table>
+        <tr><th>Mode</th><th>Idea</th><th>IV</th><th>Notes &amp; advice</th></tr>
+        <tr><td>ECB</td><td>Each block encrypted independently</td><td>None</td><td>Identical plaintext blocks yield identical ciphertext blocks (the famous "ECB penguin"), leaking patterns. <b>Not recommended</b> for real data.</td></tr>
+        <tr><td>CBC</td><td>XOR the previous ciphertext block into the current plaintext, then encrypt</td><td>16 bytes</td><td>The classic mode; decryption parallelizes, encryption does not; historically prone to padding-oracle attacks.</td></tr>
+        <tr><td>CFB / OFB</td><td>Turn the block cipher into a <b>stream cipher</b>: encrypt the IV (or prior ciphertext) to make a keystream, XOR with plaintext</td><td>16 bytes</td><td>This site implements standard CFB-128 / OFB with <b>no padding</b>; ciphertext length equals plaintext length and matches NIST test vectors and other standard tools.</td></tr>
+        <tr><td>CTR</td><td>Encrypt a counter to make a keystream, XOR with plaintext</td><td>Required (counter start)</td><td>Parallel and random-access friendly; <b>never reuse the same counter value with the same key</b>.</td></tr>
+        <tr><td>GCM</td><td>CTR encryption + GHASH authentication</td><td>16 bytes</td><td><b>Authenticated encryption (AEAD)</b>: a 16-byte authentication tag is appended; any tampering makes decryption fail. The modern default.</td></tr>
+    </table>
+    <p><b>Padding</b>: ECB and CBC require whole 16-byte blocks, so short data is padded with <b>PKCS#7</b> (missing n bytes → append n bytes each of value n). CFB / OFB / CTR are stream modes and need no padding. The <b>initialization vector (IV)</b> exists so identical plaintext encrypts differently each time; an IV is not secret but <b>must be unpredictable and never reused</b> (reuse leaks equal plaintext prefixes under CBC/CFB/OFB and is catastrophic under CTR/GCM, where the keystream itself repeats).</p>
+    <p><b>AES</b> (Rijndael, FIPS-197) supports 128 / 192 / 256-bit keys; this site uses the browser's native WebCrypto. <b>SM4</b> is China's 128-bit block cipher (GB/T 32918.3) — same construction family as AES, implemented from scratch here.</p>
+
+    <h3 id="asymmetric">Asymmetric encryption (RSA / SM2)</h3>
+    <h4>How to use</h4>
+    <ol class="steps">
+        <li>Switch algorithms: <b>RSA</b> or <b>SM2</b>; the "Key Source" dropdown accepts manual input, demo keys, or pairs reused from Key Pair Generation.</li>
+        <li>For RSA choose the padding: <b>PKCS#1 v1.5 (default)</b> or <b>OAEP (SHA-256, standard PEM required)</b>; the page shows the live plaintext-size limit for the current public key.</li>
+        <li>For SM2 choose the ciphertext order (C1C3C2 / C1C2C3) and output encoding (Base64 / Hex) — both affect encryption output only.</li>
+        <li>Click "Encrypt": the ciphertext (Base64 by default) lands in the ciphertext box, ready for a one-click decrypt round trip; the collapsed "native format" area offers the decimal big-integer (RSA) or raw hex (SM2) view.</li>
+    </ol>
+
+    <h4>The cryptography behind it</h4>
+    <p><b>Asymmetric encryption</b> encrypts with a public key and decrypts with the private one, solving the key-distribution problem: your correspondent only needs your public key, which is public by design.</p>
+    <p><b>RSA PKCS#1 v1.5 encryption</b> prepends random padding — <code>0x00 || 0x02 || PS (non-zero random bytes) || 0x00 || message</code> — then applies the modular exponentiation, so the same message encrypts differently every time. The message limit is "modulus bytes − 11" (2048-bit ≈ 245 bytes). Its randomness depends entirely on padding quality, and the scheme has repeatedly fallen to Bleichenbacher-style attacks — <b>prefer OAEP</b>.</p>
+    <p><b>RSA OAEP</b> (Optimal Asymmetric Encryption Padding) adds hashes and a mask-generation function and is provably secure against chosen-ciphertext attacks in the random-oracle model. The limit is "modulus bytes − 66" (2048-bit ≈ 190 bytes), and it requires standard PEM (SPKI public key / PKCS#8 private key).</p>
+    <p><b>SM2 encryption</b> picks a random <code>k</code> to derive an ephemeral curve point <code>C1</code>, derives a symmetric keystream from <code>C1</code> and the recipient's public key to encrypt the message (<code>C2</code>), and appends an SM3 digest of the plaintext as the integrity check (<code>C3</code>). The national-standard order is <b>C1C3C2</b> (GM/T 0009); older implementations use <b>C1C2C3</b>. Decryption here auto-detects both orders and both encodings, and uses <code>C3</code> to prove the decryption is correct.</p>
+    <div class="box info"><span class="title">Hybrid encryption is the norm</span><br>Asymmetric algorithms are slow and message-size limited. Real systems (TLS, PGP) always encrypt the data with a symmetric algorithm (AES / SM4) and use the asymmetric one to protect that symmetric key. The AES / SM4 card exists precisely for that role.</div>
+</section>
+
+<!-- ============ 3. Sign / Verify ============ -->
+<section class="doc-section" id="tab-sign">
+    <h2><span class="tab-no">3</span>Sign / Verify</h2>
+
+    <h3>How to use</h3>
+    <ol class="steps">
+        <li>Switch algorithms: <b>RSA</b> or <b>SM2</b>; key sources work the same as elsewhere (manual, demo, or reused pairs).</li>
+        <li>Enter the <b>message to sign</b>, click "Sign" — the signature lands in the signature box as <b>Base64</b>, ready for a one-click "Verify" round trip.</li>
+        <li>The SM2 panel has a <b>userId (for ZA computation)</b> field, default <code>1234567812345678</code>. Signing and verifying must use the <b>same userId</b>, otherwise verification fails.</li>
+        <li>The "To Hex / To Base64" button on the signature box switches encodings; verification auto-detects Base64 / Hex.</li>
+        <li>The collapsed "Signature Hex" area shows the raw hex form.</li>
+    </ol>
+
+    <h3>Signature format conversion</h3>
+    <p>The dedicated card below converts between signature representations: <b>RSA signatures Base64 ↔ Hex</b>; <b>SM2 signatures DER ↔ raw R||S (128 hex chars)</b>, with input format auto-detected. Different tools emit different formats (OpenSSL defaults to DER, some hardware tokens emit raw R||S) — this card bridges them.</p>
+
+    <h3>The cryptography behind it</h3>
+    <p><b>Signing is not encrypting</b>: encryption is "public key encrypts, private key decrypts", while signatures go the other way — <b>the private key creates the signature, anyone with the public key can verify it</b>. A signature proves the message came from the holder of the private key and was not modified in transit: <b>authentication, integrity, non-repudiation</b>.</p>
+    <p><b>RSA signatures (SHA-256withRSA, PKCS#1 v1.5)</b>: hash the message with SHA-256, wrap the digest in a DigestInfo structure with PKCS#1 v1.5 padding (<code>0x00 0x01 FF..FF 00 || DigestInfo</code>), then apply the private-key exponentiation. Verification "opens" the signature with the public key and compares padding and digest byte by byte.</p>
+    <p><b>SM2 signatures (SM3withSM2)</b>: first compute the Z value — an SM3 hash over the userId, curve parameters and public key — then hash <code>ZA || message</code> and sign. That is why userId participates in the math: <b>same message, same key, different userId → different signature</b>. The result is a pair of 256-bit integers <code>(r, s)</code>; DER wraps them in a SEQUENCE, while raw <code>R||S</code> is the 64 bytes concatenated.</p>
+    <div class="box info"><span class="title">Why signatures defeat tampering</span><br>A signature covers the message hash. Flip one bit of the message and the hash changes completely, invalidating the signature; and without the private key no one can produce a valid signature for the modified message.</div>
+</section>
+
+<!-- ============ 4. Hash Algorithms ============ -->
+<section class="doc-section" id="tab-hash">
+    <h2><span class="tab-no">4</span>Hash Algorithms</h2>
+
+    <h3>How to use</h3>
+    <ol class="steps">
+        <li><b>Text hashing</b>: pick an algorithm (SHA-256 default / SHA-512 / MD5 / SM3), enter text, click "Compute". Results are given as <b>Hex lowercase / Hex uppercase / Base64</b>, plus the 16-char middle segment for MD5.</li>
+        <li><b>File hashing</b>: an independent algorithm dropdown; select or drop a file to hash its full contents — the standard way to verify download integrity.</li>
+        <li><b>HMAC</b>: choose HMAC-SHA256 (default) or HMAC-SM3, provide a key (a 32-byte random key is pre-filled; "Generate 32-Byte Key" makes a fresh one) and a message, then click "Compute".</li>
+        <li>Text and file results are output separately and never overwrite each other.</li>
+    </ol>
+
+    <h3>The cryptography behind it</h3>
+    <p>A <b>hash function (digest algorithm)</b> compresses input of any length into a fixed-size output (SHA-256: 32 bytes / 64 hex chars) with three properties: <b>one-wayness</b> (the digest cannot be inverted), <b>avalanche effect</b> (one flipped input bit changes the output beyond recognition), and <b>collision resistance</b> (no practical way to find two inputs with the same digest). Hashing is not encryption — it is irreversible and needs no key.</p>
+    <ul>
+        <li><b>The SHA-2 family</b> (SHA-256 / SHA-512): today's international mainstream, designed by the NSA and standardized by NIST, built on the Merkle–Damgård construction.</li>
+        <li><b>MD5</b> (128-bit): <b>practically broken</b> (collisions can be constructed). Use it only for non-security checksums such as data-consistency comparisons; never for signatures or password storage.</li>
+        <li><b>SM3</b> (256-bit): China's national hash standard (GB/T 32918.2), with strength comparable to SHA-256.</li>
+    </ul>
+    <p><b>HMAC (Hash-based Message Authentication Code)</b> adds a key on top of a hash: <code>HMAC(K, M) = H((K⊕opad) || H((K⊕ipad) || M))</code>. The double nesting defeats length-extension attacks. It proves both that the message is intact and that it came from someone holding the key — the mechanism behind API request signing and webhooks. Key length should be at least the digest size (32 bytes for SHA-256, which is exactly what the generator button produces).</p>
+    <div class="box info"><span class="title">HMAC vs. asymmetric signatures</span><br>HMAC is <b>symmetric</b>: the verifier must hold the same key, so it cannot prove origin to a third party (either party could have produced the MAC). When non-repudiation matters, use the asymmetric signatures on page 3.</div>
+</section>
+
+<!-- ============ 5. Encoding Conversion ============ -->
+<section class="doc-section" id="tab-encode">
+    <h2><span class="tab-no">5</span>Encoding Conversion</h2>
+
+    <h3>How to use</h3>
+    <p>Pick a "Format Type", then an "Operation", paste content and click "Process":</p>
+    <table>
+        <tr><th>Format</th><th>Operations</th><th>Notes</th></tr>
+        <tr><td>Base64</td><td>Encode / Decode, URL-safe, Strip invalid chars</td><td>Strips Data URL prefixes automatically, supports the URL-safe variant (<code>-_</code>, no padding) and tolerates line breaks or quotes</td></tr>
+        <tr><td>Hex</td><td>Encode / Decode</td><td>Text ↔ hexadecimal string</td></tr>
+        <tr><td>URL</td><td>Encode / Decode</td><td>Percent-encoding (<code>%20</code>); decoding also accepts <code>+</code> for spaces</td></tr>
+        <tr><td>JSON</td><td>Pretty / Minify / Validate / Escape / Unescape</td><td>Validation reports the exact error position; escape serializes an object into a string literal</td></tr>
+        <tr><td>XML</td><td>Pretty / Minify / Validate / Escape / Unescape</td><td>Tag indentation and structure checking</td></tr>
+        <tr><td>YAML</td><td>Pretty / Minify / Validate / Escape / Unescape</td><td>Lightweight syntax checks: indentation, colons, quote closure, tab-indentation errors, duplicate keys</td></tr>
+        <tr><td>HTML</td><td>Entity Escape / Unescape</td><td>Converts <code>&lt; &gt; &amp; " '</code> and named / numeric entities — the standard XSS defense</td></tr>
+        <tr><td>CSV</td><td>To JSON / To CSV</td><td>RFC 4180: first row is the header, quotes wrap fields containing commas / newlines, <code>""</code> escapes a quote</td></tr>
+    </table>
+
+    <h3>The concept: encoding is not encryption</h3>
+    <p>The most common beginner misconception: <b>Base64, Hex and URL encoding provide zero confidentiality</b>. They merely re-express the same bytes; anyone can reverse them instantly, and no key is involved. Base64 maps every 3 bytes onto 4 printable characters (<code>A–Z a–z 0–9 + /</code>, padded with <code>=</code>) so binary data can travel through text-only channels. Encoding exists for <b>safe transport and representation</b> (no data corruption, no misinterpretation by intermediate systems); encryption exists for <b>secrecy</b>. Wrapping ciphertext in Base64 is not "double encryption" — ciphertext is binary and simply needs a text-safe coat.</p>
+    <div class="box tip"><span class="title">Division of labor with page 6</span><br>This page handles <b>text</b> encoding and formatting. For actual <b>files</b> (images, OFD, PDF…), use File Conversion, which handles MIME types and file names automatically.</div>
+</section>
+
+<!-- ============ 6. File Conversion ============ -->
+<section class="doc-section" id="tab-file">
+    <h2><span class="tab-no">6</span>File Conversion</h2>
+
+    <h3>How to use</h3>
+    <h4>File → Base64 / Hex</h4>
+    <ol class="steps">
+        <li>Pick a file, or simply <b>drag it onto the dashed drop zone</b>.</li>
+        <li>The file name, size and detected MIME type appear under the input.</li>
+        <li>"Output Format" offers: pure Base64 (default, no Data URL prefix), full Data URL, Hex lowercase / uppercase.</li>
+        <li>The true type is sniffed from the file's <b>magic number</b> (PNG, PDF, ZIP/OFD, DOCX…), correcting the browser's generic <code>application/octet-stream</code> when needed.</li>
+    </ol>
+    <h4>Base64 / Hex → File</h4>
+    <ol class="steps">
+        <li>Choose the input type (Base64 or Hex) and paste — Data URLs, URL-safe alphabets and line breaks are accepted.</li>
+        <li>Enter a file name; a missing extension is <b>filled in automatically</b> from the sniffed type, and a mismatched one triggers a confirmation dialog.</li>
+        <li>Click "Download" to save the reconstructed file.</li>
+    </ol>
+
+    <h3>Background knowledge</h3>
+    <p>A <b>Data URL</b> looks like <code>data:[MIME];base64,payload</code> — the standard way to embed a file as text. The prefix is presentation only; the Base64 payload is byte-identical either way. <b>Magic numbers</b> are the fixed signatures in a file's first bytes: PNG starts with <code>89 50 4E 47</code>, PDF with <code>%PDF</code>, and the ZIP container family (including OFD / DOCX / XLSX) with <code>50 4B</code>. Extensions can be renamed at will; magic numbers do not lie, which makes them the reliable basis for type detection. A <b>MIME type</b> (e.g. <code>application/pdf</code>) declares what the file is used for and drives Content-Type and default extensions during conversion and download.</p>
+    <div class="box danger"><span class="title">Security reminder</span><br>A decoded "saved" file is byte-for-byte identical to the original. Never treat a file decoded from an untrusted Base64 string as a trusted document.</div>
+</section>
+
+<!-- ============ 7. Data Generation ============ -->
+<section class="doc-section" id="tab-tool">
+    <h2><span class="tab-no">7</span>Data Generation</h2>
+
+    <h3>How to use</h3>
+    <h4>Random data / keys</h4>
+    <ol class="steps">
+        <li>Pick a type: <b>alphanumeric</b> (with fine-grained uppercase / lowercase / digits / symbols toggles and an option to exclude look-alikes <code>0O1lI</code>), hexadecimal, or UUID.</li>
+        <li>Set the length and count (1–50), click "Generate Random" — one result per line, copyable as a whole.</li>
+        <li>The output works as a strong password, or can be pasted into key fields elsewhere (e.g. an AES key needs 32 alphanumeric characters).</li>
+    </ol>
+    <h4>Timestamps</h4>
+    <ol class="steps">
+        <li>Click "Generate Timestamp" to get the <b>millisecond and second Unix timestamps, ISO 8601</b> (e.g. <code>2027-01-01T12:00:00.000Z</code>) and <b>UTC time</b> at once — each with its own copy button (ms / s / ISO / UTC).</li>
+        <li>"Timestamp Conversion" accepts a 10-digit (seconds) or 13-digit (milliseconds) timestamp and renders local time, UTC and ISO 8601.</li>
+    </ol>
+
+    <h3>The cryptography: strong vs. weak randomness</h3>
+    <p>A <b>cryptographically secure pseudo-random number generator (CSPRNG)</b> is a different animal from ordinary randomness. Every random feature on this site is built on the browser's <code>crypto.getRandomValues()</code>, driven by the OS entropy pool and unpredictable. <code>Math.random()</code>, by contrast, is a predictable LCG-style generator and <b>must never be used for keys, IVs, salts or passwords</b>. The generators here avoid modulo truncation entirely (modulo bias makes some characters more likely) and use <b>rejection sampling</b> so every character is equally probable.</p>
+    <p><b>UUID v4</b> (RFC 4122) fills 122 bits with random data, e.g. <code>3b12f1df-5231-4a0e-9d3f-8a2c1b4e5f60</code>: the first character of group 3 is always <code>4</code> (version), and the first two bits of group 4 are always <code>10</code> (variant). Collision probability is negligible for practical purposes, making UUIDs ideal for request IDs and file names.</p>
+    <p>A <b>Unix timestamp</b> counts seconds (10 digits) or milliseconds (13 digits) since <code>1970-01-01 00:00:00 UTC</code> and is timezone-independent by definition; ISO 8601 and UTC notations provide unambiguous human-readable output. Note that a raw timestamp carries no timezone — local-time rendering happens at display time.</p>
+</section>
+
+<!-- ============ 8. Certificate Tools ============ -->
+<section class="doc-section" id="tab-cert">
+    <h2><span class="tab-no">8</span>Certificate Tools</h2>
+    <p>Built on this site's from-scratch ASN.1 / PKI library, supporting both RSA and SM2 (GM) certificate systems, in four cards.</p>
+
+    <h3>① Certificate &amp; private key match check</h3>
+    <ol class="steps">
+        <li>Paste a certificate (PEM) and a private key (PEM; encrypted keys need their passphrase), then click "Verify Match".</li>
+        <li>The result reports whether they match, version / signature algorithm, self-signed status, remaining validity days and private-key format, plus the <b>SHA-256 / SHA-1 fingerprints</b> (one click to copy).</li>
+        <li>"Export Public Key" extracts the certificate's public key as PEM.</li>
+    </ol>
+
+    <h3>② Convert / details / chain validation</h3>
+    <ul>
+        <li><b>Format conversion</b>: certificates, CSRs, public and private keys convert between PEM and DER (Base64 / Hex); "Auto Detect" tells a certificate from a CSR.</li>
+        <li><b>Certificate details</b>: Subject / Issuer / serial number / validity / public-key algorithm / basic constraints / SAN / EKU / KeyUsage / fingerprints.</li>
+        <li><b>Chain validation</b>: paste "leaf + intermediate/root" PEMs and the tool verifies every signature in turn, that all validity periods cover now, the CA:TRUE basic constraint and keyCertSign usage, and rejects loops and over-long chains.</li>
+    </ul>
+
+    <h3>③ CSR / root CA generation (certificate requests)</h3>
+    <ol class="steps">
+        <li>Three generation types: <b>PKCS#10 CSR</b> (to be signed by a CA), <b>self-signed private certificate</b> (key + self-signature in one step, no root CA needed), or a <b>self-signed root CA</b> (CA:TRUE, used to sign leaf certificates).</li>
+        <li>"Key Source" can generate in-page (RSA 2048/4096 or SM2, automatic) or reuse a pair from Key Pair Generation.</li>
+        <li>Fill in the Subject (CN / O / OU / C / ST / L) and SAN (e.g. <code>DNS:example.com, IP:10.0.0.1</code>), pick a usage template (server authentication, client, code signing, e-mail protection, time-stamping, OCSP signing) plus custom EKU / KeyUsage and criticality.</li>
+        <li>Results can be sent straight to "CA Issue" or back to the match check.</li>
+    </ol>
+
+    <h3>④ CA certificate issuance</h3>
+    <ol class="steps">
+        <li>Choose <b>CA Issue</b> mode (CA certificate + CA private key; leaf from a CSR or created in-page) or <b>self-sign</b> mode (no root CA, one-step self-signed private certificate).</li>
+        <li>Set the serial number (blank = random per RFC), validity days and extensions, then click "Issue".</li>
+        <li>The issuance summary shows signature algorithm, Subject / Issuer, validity and extensions; results can be sent to verification or downloaded.</li>
+    </ol>
+
+    <h3>The cryptography: how PKI builds trust</h3>
+    <p>An <b>X.509 certificate</b> is, at heart, a signed identity statement: it binds a <b>Subject</b> (who you are) to a <b>public key</b> (your key), and the <b>Issuer</b> signs the whole thing with its own private key. Anyone can verify that signature using the issuer's <b>public key</b> — i.e. the issuer's certificate — so trust propagates down the certificate chain: the root CA pre-installed in your OS or browser → intermediate CAs → the leaf certificate (your server). A <b>self-signed certificate</b> is its own issuer with no higher endorsement, which is why browsers warn about it and why it suits internal testing only.</p>
+    <ul>
+        <li><b>CSR (PKCS#10)</b>: a certificate signing request. The applicant generates a key pair, signs the Subject + public key + extensions <b>with their own private key</b>, and hands it to the CA; the CA verifies that request signature (proving the applicant holds the matching private key) and issues the real certificate signed by the CA key. <b>The private key never appears in a CSR.</b></li>
+        <li><b>Serial number</b>: a unique ID the CA assigns to each certificate, used to index revocation lists (CRLs); it must be non-negative and unique within the CA.</li>
+        <li><b>Validity</b>: the notBefore / notAfter window; chain validation requires every level of the chain to be inside its own window.</li>
+        <li><b>SAN (Subject Alternative Name)</b>: modern browsers match domain names and IPs against SAN only; CN has been demoted to a legacy field.</li>
+        <li><b>KeyUsage / EKU (Extended Key Usage)</b>: restrict what the key may do. A CA certificate must carry <code>keyCertSign</code> and the <code>CA:TRUE</code> basic constraint, or the certificates it issues are invalid — exactly the two checks this site's chain validator performs.</li>
+        <li><b>Fingerprint</b>: the SHA-256 digest of the certificate's DER — its "identity card number", useful for out-of-band comparison (e.g. the fingerprint shown in your browser's certificate viewer).</li>
+    </ul>
+    <div class="box info"><span class="title">SM2 certificates</span><br>GM certificates share the international X.509 structure; only the algorithm identifiers differ: the signature algorithm is SM3withSM2 (OID 1.2.156.10197.1.501) and the public key uses the sm2p256v1 curve. This site picks the signature algorithm automatically from the key type.</div>
+</section>
+
+<!-- ============ Appendix ============ -->
+<section class="doc-section" id="appendix">
+    <h2>Appendix: Glossary</h2>
+    <table>
+        <tr><th>Term</th><th>Meaning</th></tr>
+        <tr><td>PEM / DER</td><td>The text / binary forms of keys and certificates — equivalent content, losslessly convertible</td></tr>
+        <tr><td>SPKI / PKCS#8</td><td>The standard wrappers for public keys / private keys (PKCS#8 can be passphrase-encrypted)</td></tr>
+        <tr><td>IV / Nonce</td><td>Initialization vector / number-once: makes identical plaintext encrypt differently each time; not secret, but must never repeat</td></tr>
+        <tr><td>PKCS#7 padding</td><td>Block-cipher padding: missing n bytes → append n bytes each of value 0x0n</td></tr>
+        <tr><td>AEAD / GCM</td><td>Authenticated encryption: decryption also verifies integrity; any tampering fails</td></tr>
+        <tr><td>Z value (ZA)</td><td>The SM3 pre-hash of userId + curve parameters + public key computed before SM2 signing; userId is one of its inputs</td></tr>
+        <tr><td>C1C3C2 / C1C2C3</td><td>Ordering of the three SM2 ciphertext parts (ephemeral point / integrity check / payload); the national standard is C1C3C2</td></tr>
+        <tr><td>HMAC</td><td>Keyed hash message authentication code — integrity plus origin for symmetric settings</td></tr>
+        <tr><td>CSPRNG</td><td>Cryptographically secure pseudo-random number generator; this site uses <code>crypto.getRandomValues()</code> throughout</td></tr>
+        <tr><td>CSR / PKCS#10</td><td>Certificate signing request: Subject + public key + extensions, signed by the applicant's private key; never contains the private key itself</td></tr>
+        <tr><td>Root CA / intermediate CA / leaf</td><td>The three tiers of a certificate trust chain; trust flows downward from the root</td></tr>
+        <tr><td>SAN / EKU / KeyUsage</td><td>Certificate extensions: alternative names / extended key usage / key usage restrictions</td></tr>
+    </table>
+
+    <div class="box tip"><span class="title">Suggested reading path</span><br>New here: read "Shared UI Conventions" → generate random data on page 7 → run one AES encrypt/decrypt round trip on page 2. Going deeper: read the "cryptography" parts in the order 1 → 2 → 3 → 8, which mirrors the real PKI storyline of keys → encryption → signatures → certificates.</div>
+
+    <p class="footer-note">Standard &amp; ShangMi (SM) Online Cryptography Toolkit · Help Center · This document loads fully offline with the page and references no external resources.</p>
+</section>
+</main>
+</div>
+</body>
+</html>

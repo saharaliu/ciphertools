@@ -319,6 +319,12 @@
                         <div class="field-head"><label for="rsa-ciphertext">密文（标准 Base64 / Hex / 十进制）</label><span class="field-head-actions"><button type="button" class="field-convert" id="rsa-ciphertext-convert" onclick="convertFieldEncoding('rsa-ciphertext', this)">转 Hex</button><button type="button" class="field-clear" onclick="clearFields('rsa-ciphertext')">清除</button></span></div>
                         <textarea id="rsa-ciphertext" rows="3" placeholder="加密后在此显示；解密时在此粘贴密文"></textarea>
                     </div>
+                    <div class="action-row">
+                        <button class="btn btn-ghost btn-sm" onclick="copyField('rsa-ciphertext', this)">复制密文</button>
+                        <button class="btn btn-ghost btn-sm" onclick="copyField('rsa-crypt-data', this)">复制明文</button>
+                        <button class="btn btn-ghost btn-sm" onclick="clearFields('rsa-crypt-data,rsa-public-key,rsa-private-key,rsa-ciphertext,rsa-ciphertext-native,rsa-result')">清空</button>
+                        <button class="btn btn-ghost btn-sm" onclick="restoreDefaultKeys('rsa')">恢复默认密钥</button>
+                    </div>
                     <details>
                         <summary>原生格式（十进制大整数）</summary>
                         <div class="field">
@@ -326,12 +332,6 @@
                             <textarea id="rsa-ciphertext-native" rows="3" readonly></textarea>
                         </div>
                     </details>
-                    <div class="action-row">
-                        <button class="btn btn-ghost btn-sm" onclick="copyField('rsa-ciphertext', this)">复制密文</button>
-                        <button class="btn btn-ghost btn-sm" onclick="copyField('rsa-crypt-data', this)">复制明文</button>
-                        <button class="btn btn-ghost btn-sm" onclick="clearFields('rsa-crypt-data,rsa-public-key,rsa-private-key,rsa-ciphertext,rsa-ciphertext-native,rsa-result')">清空</button>
-                        <button class="btn btn-ghost btn-sm" onclick="restoreDefaultKeys('rsa')">恢复默认密钥</button>
-                    </div>
                     <div class="result" id="rsa-result"></div>
                 </div>
                 <div id="asym-sm2-panel" hidden>
@@ -376,6 +376,12 @@
                         <div class="field-head"><label for="sm2-ciphertext">密文（Base64 / Hex）</label><span class="field-head-actions"><button type="button" class="field-convert" id="sm2-ciphertext-convert" onclick="convertFieldEncoding('sm2-ciphertext', this)">转 Hex</button><button type="button" class="field-clear" onclick="clearFields('sm2-ciphertext')">清除</button></span></div>
                         <textarea id="sm2-ciphertext" rows="3" placeholder="加密后在此显示；解密时在此粘贴密文"></textarea>
                     </div>
+                    <div class="action-row">
+                        <button class="btn btn-ghost btn-sm" onclick="copyField('sm2-ciphertext', this)">复制密文</button>
+                        <button class="btn btn-ghost btn-sm" onclick="copyField('sm2-crypt-data', this)">复制明文</button>
+                        <button class="btn btn-ghost btn-sm" onclick="clearFields('sm2-crypt-data,sm2-public-key,sm2-private-key,sm2-ciphertext,sm2-ciphertext-native,sm2-result')">清空</button>
+                        <button class="btn btn-ghost btn-sm" onclick="restoreDefaultKeys('sm2')">恢复默认密钥</button>
+                    </div>
                     <details>
                         <summary>SM2 原生格式（Hex）</summary>
                         <div class="field">
@@ -383,12 +389,6 @@
                             <textarea id="sm2-ciphertext-native" rows="3" readonly></textarea>
                         </div>
                     </details>
-                    <div class="action-row">
-                        <button class="btn btn-ghost btn-sm" onclick="copyField('sm2-ciphertext', this)">复制密文</button>
-                        <button class="btn btn-ghost btn-sm" onclick="copyField('sm2-crypt-data', this)">复制明文</button>
-                        <button class="btn btn-ghost btn-sm" onclick="clearFields('sm2-crypt-data,sm2-public-key,sm2-private-key,sm2-ciphertext,sm2-ciphertext-native,sm2-result')">清空</button>
-                        <button class="btn btn-ghost btn-sm" onclick="restoreDefaultKeys('sm2')">恢复默认密钥</button>
-                    </div>
                     <div class="result" id="sm2-result"></div>
                 </div>
             </section>
@@ -435,6 +435,11 @@
                         <div class="field-head"><label for="rsa-signature">签名（Base64）</label><span class="field-head-actions"><button type="button" class="field-convert" id="rsa-signature-convert" onclick="convertFieldEncoding('rsa-signature', this)">转 Hex</button><button type="button" class="field-clear" onclick="clearFields('rsa-signature')">清除</button></span></div>
                         <textarea id="rsa-signature" rows="3" placeholder="签名后在此显示；验签时把签名粘到这里"></textarea>
                     </div>
+                    <div class="action-row">
+                        <button class="btn btn-ghost btn-sm" onclick="copyField('rsa-signature', this)">复制签名</button>
+                        <button class="btn btn-ghost btn-sm" onclick="clearFields('rsa-sign-msg,rsa-sign-public-key,rsa-sign-private-key,rsa-signature,rsa-signature-native,rsa-sign-result')">清空</button>
+                        <button class="btn btn-ghost btn-sm" onclick="restoreDefaultKeys('rsa')">恢复默认密钥</button>
+                    </div>
                     <details>
                         <summary>签名 Hex</summary>
                         <div class="field">
@@ -442,11 +447,6 @@
                             <textarea id="rsa-signature-native" rows="3" readonly></textarea>
                         </div>
                     </details>
-                    <div class="action-row">
-                        <button class="btn btn-ghost btn-sm" onclick="copyField('rsa-signature', this)">复制签名</button>
-                        <button class="btn btn-ghost btn-sm" onclick="clearFields('rsa-sign-msg,rsa-sign-public-key,rsa-sign-private-key,rsa-signature,rsa-signature-native,rsa-sign-result')">清空</button>
-                        <button class="btn btn-ghost btn-sm" onclick="restoreDefaultKeys('rsa')">恢复默认密钥</button>
-                    </div>
                     <div class="result" id="rsa-sign-result"></div>
                 </div>
                 <div id="sign-sm2-panel" hidden>
@@ -480,6 +480,11 @@
                         <div class="field-head"><label for="sm2-signature">签名（Base64 DER）</label><span class="field-head-actions"><button type="button" class="field-convert" id="sm2-signature-convert" onclick="convertFieldEncoding('sm2-signature', this)">转 Hex</button><button type="button" class="field-clear" onclick="clearFields('sm2-signature')">清除</button></span></div>
                         <textarea id="sm2-signature" rows="3" placeholder="签名后在此显示；验签时把签名粘到这里"></textarea>
                     </div>
+                    <div class="action-row">
+                        <button class="btn btn-ghost btn-sm" onclick="copyField('sm2-signature', this)">复制签名</button>
+                        <button class="btn btn-ghost btn-sm" onclick="clearFields('sm2-sign-msg,sm2-sign-public-key,sm2-sign-private-key,sm2-signature,sm2-signature-native,sm2-sign-result')">清空</button>
+                        <button class="btn btn-ghost btn-sm" onclick="restoreDefaultKeys('sm2')">恢复默认密钥</button>
+                    </div>
                     <details>
                         <summary>签名 Hex（DER）</summary>
                         <div class="field">
@@ -487,11 +492,6 @@
                             <textarea id="sm2-signature-native" rows="3" readonly></textarea>
                         </div>
                     </details>
-                    <div class="action-row">
-                        <button class="btn btn-ghost btn-sm" onclick="copyField('sm2-signature', this)">复制签名</button>
-                        <button class="btn btn-ghost btn-sm" onclick="clearFields('sm2-sign-msg,sm2-sign-public-key,sm2-sign-private-key,sm2-signature,sm2-signature-native,sm2-sign-result')">清空</button>
-                        <button class="btn btn-ghost btn-sm" onclick="restoreDefaultKeys('sm2')">恢复默认密钥</button>
-                    </div>
                     <div class="result" id="sm2-sign-result"></div>
                 </div>
             </section>

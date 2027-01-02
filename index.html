@@ -51,7 +51,7 @@
     <header class="page-header">
         <div class="header-actions">
             <button type="button" class="header-btn" id="help-open" onclick="openHelpModal()" title="查看帮助文档（含各功能操作指导与密码学知识讲解）">帮助文档</button>
-            <a class="header-btn" id="kb-open" href="pages/kb.html" title="浏览密码学知识库与实践文章">知识库</a>
+            <button type="button" class="header-btn" id="kb-open" onclick="openKbModal()" title="浏览密码学知识库与实践文章">知识库</button>
         </div>
         <div class="lang-switch">
             <button type="button" class="lang-btn active" id="lang-zh" onclick="switchLanguage('zh')">中文</button>
@@ -1203,8 +1203,9 @@
     <div class="modal-overlay" id="help-modal" hidden>
         <div class="modal-dialog" role="dialog" aria-modal="true" aria-label="帮助文档">
             <div class="modal-head">
-                <span class="modal-title" id="help-modal-title">帮助文档</span>
-                <button type="button" class="modal-close" id="help-close" onclick="closeHelpModal()" title="关闭帮助文档 (Esc)">×</button>
+                <span class="modal-title" id="modal-title-help">帮助文档</span>
+                <span class="modal-title" id="modal-title-kb" hidden>知识库</span>
+                <button type="button" class="modal-close" id="help-close" onclick="closeHelpModal()" title="关闭弹窗 (Esc)">×</button>
             </div>
             <iframe class="help-frame" id="help-frame" title="帮助文档内容"></iframe>
         </div>
@@ -1224,7 +1225,7 @@
     </footer>
 
     <!-- 引入加密算法库与页面逻辑 -->
-    <script src="js/i18n.js"></script>
+    <script src="js/i18n.js?v=7"></script>
     <script src="js/aes.js"></script>
     <script src="js/rsa.js"></script>
     <script src="js/md5.js"></script>
@@ -1235,7 +1236,7 @@
     <script src="js/asn1.js"></script>
     <script src="js/pki.js"></script>
     <script src="js/yaml.js"></script>
-    <script src="js/app.js?v=6"></script>
+    <script src="js/app.js?v=7"></script>
     <script src="js/cert.js"></script>
 </body>
 

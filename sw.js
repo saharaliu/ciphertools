@@ -1,5 +1,5 @@
 /* ciphertools - 极简 Service Worker：离线缓存（网络优先导航，静态资源 stale-while-revalidate） */
-const CACHE_NAME = 'ciphertools-v6';
+const CACHE_NAME = 'ciphertools-v7';
 
 const PRECACHE_URLS = [
     './',
@@ -13,7 +13,7 @@ const PRECACHE_URLS = [
     '404.html',
     'manifest.json',
     'css/style.css?v=5',
-    'js/i18n.js',
+    'js/i18n.js?v=7',
     'js/aes.js',
     'js/rsa.js',
     'js/md5.js',
@@ -24,7 +24,7 @@ const PRECACHE_URLS = [
     'js/asn1.js',
     'js/pki.js',
     'js/yaml.js',
-    'js/app.js?v=6',
+    'js/app.js?v=7',
     'js/cert.js',
     'favicon.ico',
     'assets/icons/apple-touch-icon.png',

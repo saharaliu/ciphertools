@@ -3018,14 +3018,14 @@ gJlaASqD
             const modal = document.getElementById('help-modal');
             const frame = document.getElementById('help-frame');
             if (!modal || modal.hidden || !frame) return;
-            frame.src = I18N.getLang() === 'en' ? 'help-en.html' : 'help.html';
+            frame.src = I18N.getLang() === 'en' ? 'pages/help-en.html' : 'pages/help.html';
         }
 
         function openHelpModal() {
             const modal = document.getElementById('help-modal');
             const frame = document.getElementById('help-frame');
             if (!modal || !frame) return;
-            frame.src = I18N.getLang() === 'en' ? 'help-en.html' : 'help.html';
+            frame.src = I18N.getLang() === 'en' ? 'pages/help-en.html' : 'pages/help.html';
             modal.hidden = false;
             document.body.style.overflow = 'hidden';
         }

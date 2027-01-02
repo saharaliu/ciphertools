@@ -22,7 +22,7 @@
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
-    <link rel="stylesheet" href="css/style.css?v=5">
+    <link rel="stylesheet" href="css/style.css?v=7">
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -413,11 +413,20 @@
                         <div class="field-head"><label for="rsa-sign-msg">签名原文</label><button type="button" class="field-clear" onclick="clearFields('rsa-sign-msg')">清除</button></div>
                         <textarea id="rsa-sign-msg" placeholder="请输入签名原文">这是一段RSA签名测试消息</textarea>
                     </div>
-                    <div class="field">
-                        <label for="rsa-sign-key-source">密钥来源</label>
-                        <select id="rsa-sign-key-source" onchange="onKeySourceChange('rsa-sign')">
-                            <option value="manual">手动输入 / 默认演示密钥</option>
-                        </select>
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="rsa-sign-key-source">密钥来源</label>
+                            <select id="rsa-sign-key-source" onchange="onKeySourceChange('rsa-sign')">
+                                <option value="manual">手动输入 / 默认演示密钥</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="rsa-sign-padding">填充方式</label>
+                            <select id="rsa-sign-padding">
+                                <option value="pkcs1" selected>PKCS#1 v1.5（默认）</option>
+                                <option value="pss">PSS（SHA-256，推荐）</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="field">
                         <div class="field-head"><label for="rsa-sign-public-key">公钥（验签用）</label><button type="button" class="field-clear" onclick="clearFields('rsa-sign-public-key')">清除</button></div>
@@ -1225,7 +1234,7 @@
     </footer>
 
     <!-- 引入加密算法库与页面逻辑 -->
-    <script src="js/i18n.js?v=7"></script>
+    <script src="js/i18n.js?v=8"></script>
     <script src="js/aes.js"></script>
     <script src="js/rsa.js"></script>
     <script src="js/md5.js"></script>
@@ -1236,7 +1245,7 @@
     <script src="js/asn1.js"></script>
     <script src="js/pki.js"></script>
     <script src="js/yaml.js"></script>
-    <script src="js/app.js?v=7"></script>
+    <script src="js/app.js?v=9"></script>
     <script src="js/cert.js"></script>
 </body>
 

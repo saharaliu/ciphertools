@@ -314,6 +314,11 @@ h1 {
     min-width: 0;
 }
 
+.field-row.single {
+    grid-template-columns: 1fr;
+    gap: 0;
+}
+
 .field label {
     display: block;
     margin-bottom: 5px;

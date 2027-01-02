@@ -304,6 +304,16 @@ h1 {
     margin-bottom: 12px;
 }
 
+.field-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+}
+
+.field-row .field {
+    min-width: 0;
+}
+
 .field label {
     display: block;
     margin-bottom: 5px;
@@ -804,5 +814,12 @@ details > div {
 
     .subtitle {
         font-size: 0.85rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .field-row {
+        grid-template-columns: 1fr;
+        gap: 0;
     }
 }

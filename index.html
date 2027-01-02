@@ -22,7 +22,7 @@
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
-    <link rel="stylesheet" href="css/style.css?v=7">
+    <link rel="stylesheet" href="css/style.css?v=8">
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -289,18 +289,20 @@
                         <div class="field-head"><label for="rsa-crypt-data">明文</label><button type="button" class="field-clear" onclick="clearFields('rsa-crypt-data')">清除</button></div>
                         <textarea id="rsa-crypt-data" placeholder="请输入要加密的文本">这是一段RSA测试文本</textarea>
                     </div>
-                    <div class="field">
-                        <label for="rsa-crypt-key-source">密钥来源</label>
-                        <select id="rsa-crypt-key-source" onchange="onKeySourceChange('rsa-crypt')">
-                            <option value="manual">手动输入 / 默认演示密钥</option>
-                        </select>
-                    </div>
-                    <div class="field">
-                        <label for="rsa-padding">填充方式</label>
-                        <select id="rsa-padding" onchange="rsaPaddingChange()">
-                            <option value="pkcs1" selected>PKCS#1 v1.5（默认）</option>
-                            <option value="oaep">OAEP（SHA-256，需标准 PEM）</option>
-                        </select>
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="rsa-crypt-key-source">密钥来源</label>
+                            <select id="rsa-crypt-key-source" onchange="onKeySourceChange('rsa-crypt')">
+                                <option value="manual">手动输入 / 默认演示密钥</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="rsa-padding">填充方式</label>
+                            <select id="rsa-padding" onchange="rsaPaddingChange()">
+                                <option value="pkcs1" selected>PKCS#1 v1.5（默认）</option>
+                                <option value="oaep">OAEP（SHA-256，需标准 PEM）</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="field">
                         <div class="field-head"><label for="rsa-public-key">公钥（PEM / 合并 n,e / 模数文本）</label><button type="button" class="field-clear" onclick="clearFields('rsa-public-key')">清除</button></div>
@@ -639,19 +641,21 @@
         <div class="container">
             <section class="algorithm-card">
                 <h3 class="algorithm-title" id="conv-title">Base64 编解码</h3>
-                <div class="field">
-                    <label for="conv-type">格式类型</label>
-                    <select id="conv-type" onchange="convSwitchType()">
-                        <option value="base64">Base64</option>
-                        <option value="hex">Hex</option>
-                    </select>
-                </div>
-                <div class="field" id="conv-b64-variant-wrap">
-                    <label for="conv-b64-variant">Base64 变体</label>
-                    <select id="conv-b64-variant" onchange="convSwitchVariant()">
-                        <option value="standard" selected>标准 Base64（+/ 与 = 填充）</option>
-                        <option value="urlsafe">URL-safe Base64（-_ 且无填充）</option>
-                    </select>
+                <div class="field-row" id="conv-row">
+                    <div class="field">
+                        <label for="conv-type">格式类型</label>
+                        <select id="conv-type" onchange="convSwitchType()">
+                            <option value="base64">Base64</option>
+                            <option value="hex">Hex</option>
+                        </select>
+                    </div>
+                    <div class="field" id="conv-b64-variant-wrap">
+                        <label for="conv-b64-variant">Base64 变体</label>
+                        <select id="conv-b64-variant" onchange="convSwitchVariant()">
+                            <option value="standard" selected>标准 Base64（+/ 与 = 填充）</option>
+                            <option value="urlsafe">URL-safe Base64（-_ 且无填充）</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="field">
                     <div class="field-head"><label for="conv-plain">明文输入输出</label><button type="button" class="field-clear" onclick="clearFields('conv-plain')">清除</button></div>
@@ -675,21 +679,23 @@
 
             <section class="algorithm-card">
                 <h3 class="algorithm-title">数据格式化</h3>
-                <div class="field">
-                    <label for="fmt-type">格式类型</label>
-                    <select id="fmt-type" onchange="fmtSwitchType()">
-                        <option value="base64">Base64</option>
-                        <option value="json">JSON</option>
-                        <option value="yaml">YAML</option>
-                        <option value="xml">XML</option>
-                        <option value="html">HTML</option>
-                        <option value="csv">CSV</option>
-                        <option value="url">URL</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label for="fmt-method">处理方式</label>
-                    <select id="fmt-method" onchange="fmtMethodChange()"></select>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="fmt-type">格式类型</label>
+                        <select id="fmt-type" onchange="fmtSwitchType()">
+                            <option value="base64">Base64</option>
+                            <option value="json">JSON</option>
+                            <option value="yaml">YAML</option>
+                            <option value="xml">XML</option>
+                            <option value="html">HTML</option>
+                            <option value="csv">CSV</option>
+                            <option value="url">URL</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="fmt-method">处理方式</label>
+                        <select id="fmt-method" onchange="fmtMethodChange()"></select>
+                    </div>
                 </div>
                 <p class="hint-sm" id="fmt-hint">Base64 清洗并校验：去 Data URL 头、空白与非法字符，补 = 并校验。</p>
                 <div class="field">
@@ -1245,7 +1251,7 @@
     <script src="js/asn1.js"></script>
     <script src="js/pki.js"></script>
     <script src="js/yaml.js"></script>
-    <script src="js/app.js?v=9"></script>
+    <script src="js/app.js?v=10"></script>
     <script src="js/cert.js"></script>
 </body>
 

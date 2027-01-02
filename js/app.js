@@ -1642,6 +1642,76 @@ gJlaASqD
         }
         const _SHA256_DI = hexToBytes('3031300d060960864801650304020105000420');
 
+        // RFC 8017 MGF1-SHA256 与 EMSA-PSS-SHA256（sLen = 32 字节盐）
+        function _mgf1Sha256(seed, maskLen) {
+            const out = new Uint8Array(maskLen);
+            let offset = 0, counter = 0;
+            const input = new Uint8Array(seed.length + 4);
+            input.set(seed);
+            while (offset < maskLen) {
+                input[seed.length]     = (counter >>> 24) & 0xff;
+                input[seed.length + 1] = (counter >>> 16) & 0xff;
+                input[seed.length + 2] = (counter >>> 8) & 0xff;
+                input[seed.length + 3] = counter & 0xff;
+                const block = sha256Bytes(input);
+                const n = Math.min(block.length, maskLen - offset);
+                out.set(block.subarray(0, n), offset);
+                offset += n;
+                counter++;
+            }
+            return out;
+        }
+
+        function _emsaPssEncode(msg, emBits) {
+            const hLen = 32, sLen = 32;
+            const emLen = Math.ceil(emBits / 8);
+            if (emLen < hLen + sLen + 2) throw new Error('密钥太短，无法使用 PSS 填充');
+            const mHash = sha256Bytes(new TextEncoder().encode(msg));
+            const salt = crypto.getRandomValues(new Uint8Array(sLen));
+            const M = new Uint8Array(8 + hLen + sLen);
+            M.set(mHash, 8);
+            M.set(salt, 8 + hLen);
+            const H = sha256Bytes(M);
+            const DB = new Uint8Array(emLen - hLen - 1);
+            DB[DB.length - sLen - 1] = 0x01;
+            DB.set(salt, DB.length - sLen);
+            const dbMask = _mgf1Sha256(H, DB.length);
+            for (let i = 0; i < DB.length; i++) DB[i] ^= dbMask[i];
+            const EM = new Uint8Array(emLen);
+            EM.set(DB);
+            EM.set(H, DB.length);
+            EM[emLen - 1] = 0xbc;
+            const unusedBits = 8 * emLen - emBits;
+            if (unusedBits) EM[0] &= (0xff >>> unusedBits);
+            return EM;
+        }
+
+        function _emsaPssVerify(msg, em, emBits) {
+            const hLen = 32, sLen = 32;
+            const emLen = Math.ceil(emBits / 8);
+            if (em.length !== emLen || emLen < hLen + sLen + 2 || em[emLen - 1] !== 0xbc) return false;
+            const unusedBits = 8 * emLen - emBits;
+            if (unusedBits && (em[0] & (0xff << (8 - unusedBits) & 0xff)) !== 0) return false;
+            const maskedDB = em.slice(0, emLen - hLen - 1);
+            const H = em.slice(emLen - hLen - 1, emLen - 1);
+            const dbMask = _mgf1Sha256(H, maskedDB.length);
+            const DB = new Uint8Array(maskedDB.length);
+            for (let i = 0; i < DB.length; i++) DB[i] = maskedDB[i] ^ dbMask[i];
+            if (unusedBits) DB[0] &= (0xff >>> unusedBits);
+            const psLen = DB.length - sLen - 1;
+            for (let i = 0; i < psLen; i++) if (DB[i] !== 0) return false;
+            if (DB[psLen] !== 0x01) return false;
+            const salt = DB.slice(psLen + 1);
+            const mHash = sha256Bytes(new TextEncoder().encode(msg));
+            const M = new Uint8Array(8 + hLen + sLen);
+            M.set(mHash, 8);
+            M.set(salt, 8 + hLen);
+            const H2 = sha256Bytes(M);
+            let diff = 0;
+            for (let i = 0; i < hLen; i++) diff |= H[i] ^ H2[i];
+            return diff === 0;
+        }
+
         // RSA签名
         function rsaSign() {
             try {
@@ -1654,30 +1724,34 @@ gJlaASqD
                 if (!k.d) throw new Error('这是公钥，签名需要私钥');
 
                 const modLen = Math.ceil(k.n.toString(16).length / 2);
-                const hash = sha256Bytes(new TextEncoder().encode(msg));
+                const padding = (document.getElementById('rsa-sign-padding') || {}).value || 'pkcs1';
+                let sigBytes, statusText;
 
-                const T = new Uint8Array(_SHA256_DI.length + 32);
-                T.set(_SHA256_DI);
-                T.set(hash, _SHA256_DI.length);
-
-                const psLen = modLen - 3 - T.length;
-                if (psLen < 8) throw new Error('密钥太短（至少 1024 位，建议 2048）');
-
-                const EM = new Uint8Array(modLen);
-                EM[0] = 0; EM[1] = 1;
-                for (let i = 0; i < psLen; i++) EM[2 + i] = 0xff;
-                EM[2 + psLen] = 0;
-                EM.set(T, 3 + psLen);
-
-                const sigBytes = _bigToBytes(modPow(bytesToBigInt(EM), k.d, k.n), modLen);
+                if (padding === 'pss') {
+                    const EM = _emsaPssEncode(msg, k.n.toString(2).length - 1);
+                    sigBytes = _bigToBytes(modPow(bytesToBigInt(EM), k.d, k.n), modLen);
+                    statusText = '签名成功（PSS + SHA-256，' + sigBytes.length + ' 字节）';
+                } else {
+                    const hash = sha256Bytes(new TextEncoder().encode(msg));
+                    const T = new Uint8Array(_SHA256_DI.length + 32);
+                    T.set(_SHA256_DI);
+                    T.set(hash, _SHA256_DI.length);
+                    const psLen = modLen - 3 - T.length;
+                    if (psLen < 8) throw new Error('密钥太短（至少 1024 位，建议 2048）');
+                    const EM = new Uint8Array(modLen);
+                    EM[0] = 0; EM[1] = 1;
+                    for (let i = 0; i < psLen; i++) EM[2 + i] = 0xff;
+                    EM[2 + psLen] = 0;
+                    EM.set(T, 3 + psLen);
+                    sigBytes = _bigToBytes(modPow(bytesToBigInt(EM), k.d, k.n), modLen);
+                    statusText = '签名成功（PKCS#1 v1.5 + SHA-256，' + sigBytes.length + ' 字节）';
+                }
 
                 document.getElementById('rsa-signature').value = bytesToB64(sigBytes);
                 syncConvertBtn('rsa-signature');
                 const nat = document.getElementById('rsa-signature-native');
                 if (nat) nat.value = bytesToHex(sigBytes);
-
-                setStatus('rsa-sign-result',
-                    '签名成功（PKCS#1 v1.5 + SHA-256，' + sigBytes.length + ' 字节）', 'success');
+                setStatus('rsa-sign-result', statusText, 'success');
             } catch (e) {
                 setStatus('rsa-sign-result', '错误: ' + e.message, 'error');
             }
@@ -1694,6 +1768,7 @@ gJlaASqD
 
                 const k = _rsaKey(pubText);
                 const modLen = Math.ceil(k.n.toString(16).length / 2);
+                const padding = (document.getElementById('rsa-sign-padding') || {}).value || 'pkcs1';
 
                 const raw = sigText.trim();
                 const sig = /^[0-9a-fA-F\s:]+$/.test(raw)
@@ -1703,6 +1778,13 @@ gJlaASqD
                 if (sig.length !== modLen) {
                     setStatus('rsa-sign-result',
                         '验签失败 ✗（签名长度 ' + sig.length + ' 字节，密钥模长 ' + modLen + ' 字节）', 'error');
+                    return;
+                }
+
+                if (padding === 'pss') {
+                    const EM = _bigToBytes(modPow(bytesToBigInt(sig), k.e, k.n), modLen);
+                    const ok = _emsaPssVerify(msg, EM, k.n.toString(2).length - 1);
+                    setStatus('rsa-sign-result', ok ? '验签通过 ✓' : '验签失败 ✗（消息 / 签名 / 公钥不匹配）', ok ? 'success' : 'error');
                     return;
                 }
 

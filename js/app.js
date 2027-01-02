@@ -2017,7 +2017,11 @@ gJlaASqD
             document.getElementById('conv-cipher').placeholder = t('请输入要解码的密文（' + label + '），编码结果也会显示在这里');
             document.getElementById('conv-cipher').value = '';
             const variantWrap = document.getElementById('conv-b64-variant-wrap');
-            if (variantWrap) variantWrap.hidden = convType !== 'base64';
+            if (variantWrap) {
+                variantWrap.hidden = convType !== 'base64';
+                const row = document.getElementById('conv-row');
+                if (row) row.classList.toggle('single', variantWrap.hidden);
+            }
             setStatus('conv-status', '已切换为 ' + label + '，密文已清空');
         }
 

@@ -94,7 +94,7 @@
         <a href="../index.html" target="_top">工具首页</a><span class="sep">·</span>
         <a href="help.html" target="_top">帮助文档</a><span class="sep">·</span>
         <a href="https://github.com/saharaliu/ciphertools" target="_blank" rel="noopener">GitHub</a>
-        <div class="copyright">Copyright © 2026 saharaliu · <a href="../LICENSE" target="_top">MIT License</a></div>
+        <div class="copyright">Copyright © <span class="copyright-year">2026</span> saharaliu · <a href="../LICENSE" target="_top">MIT License</a></div>
     </footer>
 
     <script src="kb/articles.js"></script>
@@ -154,5 +154,6 @@
             renderList();
         })();
     </script>
+    <script>document.querySelectorAll('.copyright-year').forEach(el => el.textContent = new Date().getFullYear());</script>
 </body>
 </html>

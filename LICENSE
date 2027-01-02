@@ -26,10 +26,14 @@ SOFTWARE.
 
 本许可适用于本项目的全部代码与资源，包括：
 
-  index.html、css/style.css、favicon.ico
-  js/app.js、js/cert.js、js/aes.js、js/rsa.js、js/gmsm-all.js
+  index.html、404.html、README.md、manifest.json、sw.js
+  sitemap.xml、robots.txt、favicon.ico
+  css/style.css
+  js/app.js、js/cert.js、js/i18n.js、js/aes.js、js/rsa.js、js/gmsm-all.js
   js/sm2.js、js/sm3.js、js/sm4.js、js/md5.js
   js/asn1.js、js/pki.js、js/yaml.js
+  pages/*.html、pages/kb/*
+  assets/images/*、assets/icons/*
 
 上述代码均为本项目依据公开标准与公开规范独立编写，未复制任何第三方源码；
 本项目不包含任何第三方开源组件，运行时不依赖任何外部网络资源。

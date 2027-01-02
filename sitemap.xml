@@ -7,13 +7,25 @@
         <priority>1.0</priority>
     </url>
     <url>
-        <loc>https://saharaliu.github.io/ciphertools/help.html</loc>
+        <loc>https://saharaliu.github.io/ciphertools/pages/help.html</loc>
         <lastmod>2027-01-01</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
-        <loc>https://saharaliu.github.io/ciphertools/help-en.html</loc>
+        <loc>https://saharaliu.github.io/ciphertools/pages/kb.html</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://saharaliu.github.io/ciphertools/pages/kb/sm2-vs-rsa.html</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://saharaliu.github.io/ciphertools/pages/help-en.html</loc>
         <lastmod>2027-01-01</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>

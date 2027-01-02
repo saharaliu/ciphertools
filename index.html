@@ -9,11 +9,11 @@
     <meta name="description" content="纯前端在线加密工具集，支持 SM2/SM3/SM4 国密算法、AES/RSA、Base64 编解码、时间戳转换、哈希计算。无需上传数据，全部本地运算。">
     <meta name="theme-color" content="#3498db">
     <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
     <meta property="og:title" content="ciphertools — 国际、国密在线加密算法工具集合">
     <meta property="og:locale" content="zh_CN">
     <meta property="og:locale:alternate" content="en_US">
-    <meta property="og:image" content="https://saharaliu.github.io/ciphertools/og-image.png">
+    <meta property="og:image" content="https://saharaliu.github.io/ciphertools/assets/images/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
     <meta property="og:image:alt" content="ciphertools - 在线加密解密与编码转换工具集">
@@ -22,7 +22,7 @@
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
-    <link rel="stylesheet" href="css/style.css?v=2">
+    <link rel="stylesheet" href="css/style.css?v=5">
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -49,7 +49,10 @@
         <div style="padding:14px 20px;background:#fdf2f0;color:#c0392b;font:14px 'Segoe UI','Microsoft YaHei',Arial,sans-serif;text-align:center;">本工具全部功能依赖 JavaScript 在本地运行，请启用后刷新页面。 / This tool runs entirely in your browser and requires JavaScript.</div>
     </noscript>
     <header class="page-header">
-        <button type="button" class="help-open-btn" id="help-open" onclick="openHelpModal()" title="查看帮助文档（含各功能操作指导与密码学知识讲解）">帮助文档</button>
+        <div class="header-actions">
+            <button type="button" class="header-btn" id="help-open" onclick="openHelpModal()" title="查看帮助文档（含各功能操作指导与密码学知识讲解）">帮助文档</button>
+            <a class="header-btn" id="kb-open" href="pages/kb.html" title="浏览密码学知识库与实践文章">知识库</a>
+        </div>
         <div class="lang-switch">
             <button type="button" class="lang-btn active" id="lang-zh" onclick="switchLanguage('zh')">中文</button>
             <button type="button" class="lang-btn" id="lang-en" onclick="switchLanguage('en')">EN</button>
@@ -75,17 +78,17 @@
         <div class="container">
             <section class="algorithm-card">
                 <h3 class="algorithm-title">RSA密钥对生成</h3>
-                <div class="field">
-                    <label for="rsa-key-length">密钥长度</label>
-                    <select id="rsa-key-length">
-                        <option value="1024">1024位</option>
-                        <option value="2048" selected>2048位</option>
-                        <option value="4096">4096位</option>
-                    </select>
-                </div>
-                <div class="action-row">
+                <div class="action-row keygen-rsa-row">
                     <button class="btn btn-primary" id="rsa-gen-btn" onclick="generateRSAKeys(this)">生成RSA密钥对</button>
                     <button class="btn btn-ghost btn-sm" onclick="clearOutput('rsa-key-result'); showInlineError('rsa-error', '')">清空</button>
+                    <span class="keygen-key-opt">
+                        <label class="inline-label" for="rsa-key-length">密钥长度</label>
+                        <select id="rsa-key-length" class="inline-select">
+                            <option value="1024">1024位</option>
+                            <option value="2048" selected>2048位</option>
+                            <option value="4096">4096位</option>
+                        </select>
+                    </span>
                 </div>
                 <div class="error-text" id="rsa-error" hidden></div>
 
@@ -1210,9 +1213,11 @@
     <footer class="site-footer">
         <div>Copyright © <span id="copyright-year">2026</span> saharaliu. 本项目全部代码与资源以 <a href="LICENSE" target="_blank" rel="noopener">MIT License</a> 开源；纯本地离线运行，无任何第三方依赖。</div>
         <nav class="footer-links" aria-label="站点导航">
-            <a href="help.html">帮助文档</a>
+            <a href="pages/help.html">帮助文档</a>
             <span class="sep">·</span>
-            <a href="help-en.html">English</a>
+            <a href="pages/kb.html">知识库</a>
+            <span class="sep">·</span>
+            <a href="pages/help-en.html">English</a>
             <span class="sep">·</span>
             <a href="https://github.com/saharaliu/ciphertools" target="_blank" rel="noopener">GitHub</a>
         </nav>
@@ -1230,7 +1235,7 @@
     <script src="js/asn1.js"></script>
     <script src="js/pki.js"></script>
     <script src="js/yaml.js"></script>
-    <script src="js/app.js"></script>
+    <script src="js/app.js?v=6"></script>
     <script src="js/cert.js"></script>
 </body>
 

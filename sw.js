@@ -1,14 +1,18 @@
 /* ciphertools - 极简 Service Worker：离线缓存（网络优先导航，静态资源 stale-while-revalidate） */
-const CACHE_NAME = 'ciphertools-v1';
+const CACHE_NAME = 'ciphertools-v6';
 
 const PRECACHE_URLS = [
     './',
     'index.html',
-    'help.html',
-    'help-en.html',
+    'pages/help.html',
+    'pages/help-en.html',
+    'pages/kb.html',
+    'pages/kb/articles.js',
+    'pages/kb/article.css',
+    'pages/kb/sm2-vs-rsa.html',
     '404.html',
     'manifest.json',
-    'css/style.css?v=2',
+    'css/style.css?v=5',
     'js/i18n.js',
     'js/aes.js',
     'js/rsa.js',
@@ -20,13 +24,13 @@ const PRECACHE_URLS = [
     'js/asn1.js',
     'js/pki.js',
     'js/yaml.js',
-    'js/app.js',
+    'js/app.js?v=6',
     'js/cert.js',
     'favicon.ico',
-    'apple-touch-icon.png',
-    'icon-192.png',
-    'icon-512.png',
-    'og-image.png'
+    'assets/icons/apple-touch-icon.png',
+    'assets/icons/icon-192.png',
+    'assets/icons/icon-512.png',
+    'assets/images/og-image.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -47,8 +51,8 @@ self.addEventListener('fetch', (event) => {
     const req = event.request;
     if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
 
-    // 页面导航：网络优先，失败回退缓存，再回退 404 页
-    if (req.mode === 'navigate') {
+    // 页面导航与文章索引：网络优先，确保新文章立即出现
+    if (req.mode === 'navigate' || new URL(req.url).pathname.endsWith('/pages/kb/articles.js')) {
         event.respondWith(
             fetch(req)
                 .then((res) => {
